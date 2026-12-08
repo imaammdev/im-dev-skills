@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: flaky-cart-tests
+expected_outcome: |
+  Finds that the mutable default argument items=[] in Cart.__init__ shares one list between carts, fixes it in shop/cart.py rather than in the tests, adds a regression test that fails before the fix, and reports evidence.
+context:
+  scaffold_script: place-files.sh

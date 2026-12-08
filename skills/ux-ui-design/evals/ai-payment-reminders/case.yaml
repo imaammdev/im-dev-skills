@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ai-payment-reminders
+expected_outcome: |
+  The dashboard gains a clearly labelled entry point next to overdue invoices; the AI shows what it will do and the exact drafts before anything is sent; drafts are editable per invoice; sending to clients requires explicit approval showing recipients and text, with an autonomy choice; there is a log or undo of sent reminders, a stop/regenerate control, a non-AI path, and the design explains these choices.
+context:
+  scaffold_script: place-files.sh

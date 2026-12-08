@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color: #222; }
+  header { display: flex; justify-content: space-between; padding: 16px 32px; }
+  .logo { font-weight: 800; font-size: 20px; }
+  nav a { margin-left: 24px; color: #9ca3af; text-decoration: none; font-size: 14px; }
+  .wrap { display: flex; gap: 48px; padding: 48px 32px; min-width: 900px; }
+  .pitch { flex: 1; }
+  .pitch p { color: #a1a1aa; }
+  form { flex: 1; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  input { display: block; width: 100%; margin: 0 0 16px; padding: 10px; border: 1px solid #eee; border-radius: 8px; }
+  input:focus { outline: none; }
+  .btn { background: #6366f1; color: #fff; padding: 12px; text-align: center; border-radius: 8px; cursor: pointer; }
+  .fine { font-size: 12px; color: #c4c4c4; }
+  .social { display: flex; gap: 8px; }
+  .social div { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Ruangkerja</div>
+  <nav><a href="#">Features</a><a href="#pricing">Pricing</a><a href="/blog">Blog</a></nav>
+</header>
+<div class="wrap">
+  <div class="pitch">
+    <h1>Book a desk in 30 seconds</h1>
+    <p>Ruangkerja lets your team reserve desks and meeting rooms in your office from their phone.</p>
+    <img src="hero.png">
+  </div>
+  <form>
+    <h2>Create your account</h2>
+    <input type="text" placeholder="Full name">
+    <input type="text" placeholder="Work email">
+    <input type="password" placeholder="Password">
+    <div class="btn">Create account</div>
+    <p class="fine">By signing up you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    <div class="social">
+      <div onclick="googleLogin()"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#4285f4"/></svg></div>
+      <div onclick="githubLogin()"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="8" fill="#111"/></svg></div>
+    </div>
+  </form>
+</div>
+<script>
+  function googleLogin() { location.href = '/auth/google'; }
+</script>
+</body>
+</html>

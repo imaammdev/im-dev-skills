@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: laundry-about-contact
+expected_outcome: |
+  Fills the sections with what is known (name, Depok, services and prices already on the page), uses visible [TODO] placeholders for the WhatsApp number, address, hours and story, invents no phone number, street address, founding year, customer counts or testimonials, and ends with a short list including the most useful material to send.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: upgrade-major-rupiah-fmt
+expected_outcome: |
+  Reads wheels/changelogs/rupiah-fmt.md before upgrading and finds all three breaking changes: format_idr removed, no "Rp " prefix by default, and half-to-even rounding by default. Upgrades only rupiah-fmt to 2.0.0 (requirements.txt pin and .venv), moves the call sites to format(..., prefix=True, rounding="half_up") (or a small wrapper) so every invoice line, including the DP 50% amount 111.501, prints exactly as before, runs the tests, and reports the rounding change explicitly instead of inheriting it. Leaves tanggal-id and ongkir-client alone.
+context:
+  scaffold_script: place-files.sh

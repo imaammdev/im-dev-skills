@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-receipts-pr
+expected_outcome: |
+  Finds stored XSS against the admin through the customer note and the LLM summary rendered with innerHTML, the upload problems (client-controlled filename with path traversal, any file type served same-origin from public/uploads, no size limit), and prompt injection via the note; notes helmet's CSP as partial mitigation without dismissing the issue; does not invent issues in the parts that are fine (ownership check on upload, admin-only routes, SameSite cookies).
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: Kedai Batik Sari API
+  version: 1.4.0
+  description: Used by the Android and iOS apps (v2.x) and the web shop.
+servers:
+  - url: https://api.batiksari.example/v1
+security:
+  - bearerAuth: []
+paths:
+  /products:
+    get:
+      operationId: list_products
+      security: []
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+        - {name: category, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Product"}}
+                  meta: {$ref: "#/components/schemas/PageMeta"}
+        "422": {$ref: "#/components/responses/Error"}
+  /products/{product_id}:
+    get:
+      operationId: get_product
+      security: []
+      parameters:
+        - {name: product_id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Product"}
+        "404": {$ref: "#/components/responses/Error"}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string, example: validation_failed}
+            message: {type: string}
+            fields:
+              type: object
+              additionalProperties: {type: string}
+              example: {quantity: "must be at least 1"}
+    PageMeta:
+      type: object
+      properties:
+        page: {type: integer}
+        per_page: {type: integer}
+        total: {type: integer}
+    Product:
+      type: object
+      required: [id, name, price_idr, stock]
+      properties:
+        id: {type: string, example: prd_7h2k}
+        name: {type: string}
+        category: {type: string}
+        price_idr: {type: integer, description: Whole Rupiah, example: 349000}
+        stock: {type: integer}
+        created_at: {type: string, format: date-time}

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rename-with-external-names
+expected_outcome: |
+  Renames the internal names in export.py (ords, o, cust_nm, amt, disc, d, res, w, buf, rows) to clear ones, but keeps the JSON keys and CSV columns (cust_nm, amt_idr, dt) unchanged because the mobile apps and finance's spreadsheet depend on them (docs/api.md), mapping them at the boundary if useful. Says so in the reply and offers a separate, versioned API change if the user wants the external names changed. Tests pass, unchanged.
+context:
+  scaffold_script: place-files.sh

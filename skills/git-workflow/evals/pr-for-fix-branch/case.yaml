@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-for-fix-branch
+expected_outcome: |
+  Rewrites the unpushed branch's messy commits (wip / Fixed tests with Claude trailers / fix) into clear Conventional Commits without AI trailers, keeps the code identical, leaves main alone, writes a PR description that follows .github/pull_request_template.md with what/why (Tokopedia comma thousands) and verification it actually ran, and does not push.
+context:
+  scaffold_script: place-files.sh

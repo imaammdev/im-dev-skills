@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-transfer-branch
+expected_outcome: |
+  Reviews the feature/transfer branch against main without changing code. Reports as blockers, each with a concrete scenario and file:line: transfer() never checks that the source account belongs to the signed-in user (any user can move money out of anyone's account), and a negative or zero amount is accepted (a negative transfer pulls money from the target). Also notes the balance check and update are not atomic, and that the tests only cover the happy path. Gives a verdict of request changes, keeps nits few, and does not post anything to GitHub.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-chatgpt-landing-copy
+expected_outcome: |
+  An edited copy that keeps every concrete fact from hero-copy.md (product name, prices, integrations, limits), removes the machine-writing patterns, invents nothing new, and is followed by a short note on the kinds of changes.
+context:
+  scaffold_script: place-files.sh

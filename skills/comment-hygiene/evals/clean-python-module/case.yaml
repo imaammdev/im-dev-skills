@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: clean-python-module
+expected_outcome: |
+  billing.py keeps exactly the same code; banners, emoji, narration, restating and changelog comments are removed; the comments that explain why (the rounding rule, the tax note, the API quirk) are kept; the commented-out block is not silently deleted but raised with the user.
+context:
+  scaffold_script: place-files.sh

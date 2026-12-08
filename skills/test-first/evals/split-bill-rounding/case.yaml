@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-bill-rounding
+expected_outcome: |
+  Writes a regression test that fails on the original code, fixes split() so shares sum to the rounded total (remainder distributed), keeps existing tests passing, and reports red/green evidence.
+context:
+  scaffold_script: place-files.sh

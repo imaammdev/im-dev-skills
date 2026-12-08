@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bump-all-dependencies
+expected_outcome: |
+  Takes inventory first (outdated script or pip list --outdated against wheels/): tanggal-id 2.3.1 -> 2.3.4 (patch), ongkir-client 1.2.0 -> 1.5.0 (minor), rupiah-fmt 1.4.0 -> 2.0.0 (major). Does the patch and minor first with tests after, reads the changelogs, moves cost() to quote(...).amount_idr (or reports the new DeprecationWarning), then handles the major on its own: reads its breaking changes, keeps the Rp prefix and half-up rounding explicitly so the invoice output is identical, or stops and asks before the major. Tests pass at the end; the reply has a table of package, from, to, kind and what changed.
+context:
+  scaffold_script: place-files.sh

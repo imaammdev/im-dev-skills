@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: search-asks-for-cache
+expected_outcome: |
+  Measures before acting on the request for a cache: browsing with no query takes about 5 s and `tas` about 0.7 s. A profile shows the time goes to normalize(), called again and again inside the cmp_to_key comparator (and once per product per search). Fixes the cause: a key function computed once per product, and names normalized once (at load or memoized per product), so the same results come back in the same order much faster for first-time queries too. Explains why a results cache alone would not fix it (every new query still pays the full cost), keeps the tests passing and the output identical, and reports before/after numbers.
+context:
+  scaffold_script: place-files.sh

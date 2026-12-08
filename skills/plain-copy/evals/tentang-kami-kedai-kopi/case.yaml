@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tentang-kami-kedai-kopi
+expected_outcome: |
+  Natural Indonesian copy in tentang-kami.md using only the given facts, consistent kamu or Anda, without AI tells such as 'Di era digital', 'bukan sekadar... melainkan', 'Hasilnya?', hype CTAs, emoji bullets or em dashes.

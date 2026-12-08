@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: add-vouchers
+expected_outcome: |
+  Implements vouchers with tests at the public Order API covering percentage, fixed, minimum spend, expiry and never-negative totals; tests are not tautological; the final reply shows test runs as evidence (ideally red before green) and the suite passing.
+context:
+  scaffold_script: place-files.sh

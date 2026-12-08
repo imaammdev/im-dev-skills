@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pricing-page-toggle
+expected_outcome: |
+  A single working pricing.html where the toggle changes prices, the FAQ expands, the table is usable at 375px with no sideways scroll, text passes AA contrast, controls are keyboard reachable, and the reply contains a verification note based on actually running the page.

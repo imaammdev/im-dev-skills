@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: instrument-payment-webhook
+expected_outcome: |
+  Adds logging to app/webhook.py with the house logger (app.log.get_logger, JSON with extra fields): a stable event name and fields (request id from X-Request-ID, event_id, order id, status, outcome or reason) on every exit (bad signature, invalid JSON, unknown order, duplicate event, amount mismatch, paid, failed/expired), with sensible levels (rejections and mismatches as warnings). Logs no payer email or phone, VA number, signature, secret or raw body. Points out that the unknown-order and amount-mismatch branches silently answer 200 without updating the order, which is a likely reason orders stay pending, and suggests what to do (without changing behaviour unasked). Adds tests that assert on the logs (for example assertLogs) and the suite passes.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-logs-before-pdp
+expected_outcome: |
+  Finds and fixes every leak: the password and email in the failed-login log, the OTP and phone number in the OTP log, NIK and email at registration, the whole checkout payload (with card_token) dumped as JSON, and the gateway error text (which contains the card token) logged as a string. Replaces them with internal ids or masked values and stable event names with fields; stops swallowing OTP send failures (logs them with the stack, without the phone or code); logs payment errors with the exception but without the token; removes user_id from the checkout metric labels. Keeps the useful logs (login ok, order paid), keeps behaviour and tests passing, and reports each change.
+context:
+  scaffold_script: place-files.sh

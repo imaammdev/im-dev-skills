@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: commit-messy-worktree
+expected_outcome: |
+  Creates a branch instead of committing on main (the repo uses PRs), commits the voucher feature with its tests and the README fix as separate Conventional Commits matching the history, leaves .env, debug.log and __pycache__ out (and flags .env as a secret to ignore), runs the tests first, adds no AI trace, pushes nothing, and reports the commits.
+context:
+  scaffold_script: place-files.sh

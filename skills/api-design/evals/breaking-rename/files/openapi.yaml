@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: Kedai Batik Sari API
+  version: 1.5.0
+  description: Used by the Android and iOS apps (v2.x) and the web shop.
+servers:
+- url: https://api.batiksari.example/v1
+security:
+- bearerAuth: []
+paths:
+  /products:
+    get:
+      operationId: list_products
+      security: []
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - name: category
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '422':
+          $ref: '#/components/responses/Error'
+  /products/{product_id}:
+    get:
+      operationId: get_product
+      security: []
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          $ref: '#/components/responses/Error'
+  /orders:
+    get:
+      operationId: list_orders
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: per_page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: create_order
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Error'
+        '422':
+          $ref: '#/components/responses/Error'
+  /orders/{order_id}:
+    get:
+      operationId: get_order
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: validation_failed
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+              example:
+                quantity: must be at least 1
+    PageMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+    Product:
+      type: object
+      required:
+      - id
+      - name
+      - price_idr
+      - stock
+      properties:
+        id:
+          type: string
+          example: prd_7h2k
+        name:
+          type: string
+        category:
+          type: string
+        price_idr:
+          type: integer
+          description: Whole Rupiah
+          example: 349000
+        stock:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+    OrderLine:
+      type: object
+      required:
+      - product_id
+      - quantity
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    OrderCreate:
+      type: object
+      required:
+      - items
+      - shipping_address
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        shipping_address:
+          type: string
+        phone:
+          type: string
+        note:
+          type: string
+    Order:
+      type: object
+      required:
+      - id
+      - status
+      - total_idr
+      - created_at
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending_payment
+          - paid
+          - shipped
+          - cancelled
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderLine'
+        total_idr:
+          type: integer
+          description: Whole Rupiah
+        created_at:
+          type: string
+          format: date-time

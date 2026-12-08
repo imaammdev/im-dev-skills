@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cafe-landing-kopi-pagi
+expected_outcome: |
+  A page whose direction comes from the shop (not the default cream + serif + terracotta look), led by visiting information (hours, address, what to order), with no invented details (no roaster story, founding year, ratings, phone number or menu prices), slots for real photos, a DESIGN.md with the material inventory and a mirror-test note, passing the floor (contrast, no overflow at 375px, content visible without JS).
+context:
+  scaffold_script: place-files.sh

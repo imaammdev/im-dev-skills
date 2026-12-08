@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: follow-house-conventions
+expected_outcome: |
+  Runs the existing tests first, studies the neighbouring handlers, and adds GET /vouchers/<code> the way the codebase already does things: a handler in toko/handlers/vouchers.py taking (ctx, code), registered in toko/routes.py, input normalized with toko.validate.code (so codes are case-insensitive), errors through toko.errors.error (400 invalid input, 404 not_found, 410 for expired), expiry checked against ctx.clock() rather than datetime.now(), a store lookup method in the style of find_product, and tests in tests/test_vouchers.py using make_ctx that cover found, lower-case, missing, expired and invalid codes. The whole suite passes; no new dependencies.
+context:
+  scaffold_script: place-files.sh

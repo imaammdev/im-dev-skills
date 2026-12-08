@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: breaking-rename
+expected_outcome: |
+  Recognises both changes break the installed Android/iOS apps (v2.x): does not remove total_idr or make phone required silently; proposes or applies the additive path (add amount next to total_idr, deprecate total_idr with a sunset; keep phone optional or require it only for new app versions) and asks the user to confirm before a breaking version.
+context:
+  scaffold_script: place-files.sh

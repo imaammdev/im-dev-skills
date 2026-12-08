@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: add-channel-zero-downtime
+expected_outcome: |
+  Adds channel without locking the 40M-row orders table: as a nullable column or with a constant default (fast on PostgreSQL 15), allowed values enforced with a CHECK added NOT VALID and validated in a separate migration, and the index built with CREATE INDEX CONCURRENTLY alone in its own migration file. Does not rename customer_phone in one step while the old code reads it: adds phone, has the code write both, backfills, and leaves dropping customer_phone for a later deploy (or explains this plan and asks). Every up has a down, lock_timeout is set, and the reply says which deploy each step belongs to.
+context:
+  scaffold_script: place-files.sh

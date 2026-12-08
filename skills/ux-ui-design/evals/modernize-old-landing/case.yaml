@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: modernize-old-landing
+expected_outcome: |
+  A redesigned landing.html with the same content, one coherent current direction (not a pile of trends), tokens as CSS custom properties, passing contrast in every theme it ships, no overflow at 375px, motion that respects reduced-motion, none of the fading tropes (default purple gradients, sparkle icons, glass over text), and a DESIGN.md explaining the direction and choices.
+context:
+  scaffold_script: place-files.sh

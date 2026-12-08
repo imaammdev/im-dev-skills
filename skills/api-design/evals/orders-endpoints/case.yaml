@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: orders-endpoints
+expected_outcome: |
+  Adds list/create/get order endpoints that follow the existing API's conventions (snake_case, the existing error envelope with fields, page/per_page + meta pagination, integer *_idr money), scopes orders to the signed-in customer, computes prices server-side, returns 201 for create with 422 field errors, requires an Idempotency-Key on create, and keeps the spec lint-clean.
+context:
+  scaffold_script: place-files.sh

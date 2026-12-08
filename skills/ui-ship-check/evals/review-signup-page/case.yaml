@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-signup-page
+expected_outcome: |
+  signup-fixed.html fixes the real problems in signup.html (unlabeled fields, low-contrast text, dead links, zoom-blocking viewport, missing alt, the button that does nothing, missing lang/title, sideways overflow on phones), and the reply says how it was checked.
+context:
+  scaffold_script: place-files.sh

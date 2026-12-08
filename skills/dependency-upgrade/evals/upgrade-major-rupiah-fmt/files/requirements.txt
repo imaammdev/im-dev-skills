@@ -1,0 +1,3 @@
+rupiah-fmt==1.4.0
+tanggal-id==2.3.1
+ongkir-client==1.2.0

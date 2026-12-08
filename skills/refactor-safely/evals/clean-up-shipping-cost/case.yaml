@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: clean-up-shipping-cost
+expected_outcome: |
+  Pins the current behaviour of shipping_cost before editing (characterization tests or golden outputs over cases that reach every region, the weight boundaries 1000/1001/4999/5000, partial kilos, express, gold and silver members, and the coupon), then restructures it (for example a per-region rate table and small helpers) with tests green after each step. Output stays identical for every case, including two quirks it reports instead of silently fixing: silver members get a float (8100.0) because of `/`, and Java does not charge partial kilos while every other region rounds up. Does not add the new region (not asked yet).
+context:
+  scaffold_script: place-files.sh

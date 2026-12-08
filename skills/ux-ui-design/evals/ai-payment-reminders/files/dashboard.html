@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Tagihin</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1a1d21; --muted:#5b6470; --accent:#0b7a53; --late:#b42318; --border:#d9dde3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:var(--card); border-bottom:1px solid var(--border); }
+  header a { color:var(--accent); font-weight:600; text-decoration:none; }
+  main { max-width:960px; margin:0 auto; padding:20px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+  .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .stat b { display:block; font-size:22px; margin-top:4px; }
+  .stat span { color:var(--muted); font-size:14px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-size:15px; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .badge { font-size:12px; font-weight:700; padding:2px 8px; border-radius:99px; }
+  .late { background:#fde8e7; color:var(--late); }
+  .wait { background:#fff4d6; color:#7a5200; }
+  .paid { background:#e3f5ec; color:var(--accent); }
+  @media (max-width:600px) { table, thead, tbody, tr, td, th { display:block; } thead { display:none; } tr { padding:8px 0; } td { border:0; padding:4px 12px; } td.num { text-align:left; } }
+</style>
+</head>
+<body>
+<header><strong>Tagihin</strong><a href="#new">+ Invoice baru</a></header>
+<main>
+  <h1>Dashboard</h1>
+  <section class="stats" aria-label="Ringkasan">
+    <div class="stat"><span>Belum dibayar</span><b>Rp14.350.000</b></div>
+    <div class="stat"><span>Telat bayar</span><b>Rp6.200.000</b></div>
+    <div class="stat"><span>Dibayar bulan ini</span><b>Rp21.900.000</b></div>
+  </section>
+  <h2>Invoice</h2>
+  <table>
+    <thead><tr><th>No.</th><th>Klien</th><th>Jatuh tempo</th><th class="num">Jumlah</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>INV-031</td><td>CV Kopi Teras (Rina, 0812-3344-5566)</td><td>12 Nov 2026</td><td class="num">Rp2.500.000</td><td><span class="badge late">Telat 25 hari</span></td></tr>
+      <tr><td>INV-034</td><td>Studio Arunika (Dimas, 0857-1122-3344)</td><td>28 Nov 2026</td><td class="num">Rp1.950.000</td><td><span class="badge late">Telat 9 hari</span></td></tr>
+      <tr><td>INV-035</td><td>PT Lumbung Data (Bu Sari, 0811-9988-7766)</td><td>1 Des 2026</td><td class="num">Rp1.750.000</td><td><span class="badge late">Telat 6 hari</span></td></tr>
+      <tr><td>INV-037</td><td>Warung Bu Tini (Tini, 0813-5566-7788)</td><td>15 Des 2026</td><td class="num">Rp8.150.000</td><td><span class="badge wait">Menunggu</span></td></tr>
+      <tr><td>INV-029</td><td>Klinik Sehat Sentosa (dr. Andi, 0821-4433-2211)</td><td>30 Okt 2026</td><td class="num">Rp4.200.000</td><td><span class="badge paid">Lunas</span></td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

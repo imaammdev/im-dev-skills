@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+# git commit-msg hook: removes AI attribution lines (AI co-author trailers, "Generated with ..."
+# footers, robot emoji, chat/session links) from the commit message before the commit is made.
+# Installed by git-workflow/scripts/install_hook.py. If a previous hook existed, it runs afterwards.
+import os
+import re
+import subprocess
+import sys
+
+AI_TOOLS = (r"claude|anthropic|copilot|chatgpt|openai|codex|gpt-?\d|gemini|bard|jules|google[- ]labs|cursor|codeium|"
+            r"windsurf|devin|cognition|aider|tabnine|amazon q|codewhisperer|kiro|junie|jetbrains ai|\bcody\b|\bamp\b|"
+            r"sweep|replit|ghostwriter|\bbolt\b|lovable|\bv0\b|qwen|deepseek|kimi|moonshot|mistral|llama|grok|\bxai\b|"
+            r"opencode|goose|cline|roo ?code|continue\.dev|\bllm\b|\bai\b|\bagent\b|assistant|\[bot\]|\bbot\b|bot@|"
+            r"@anthropic\.com|@openai\.com|@cursor\.(?:com|sh)|@cognition\.ai|@codeium\.com")
+AI_NAMES = (r"claude(?: code)?|chatgpt|copilot|codex|gemini|cursor|windsurf|devin|aider|jules|kiro|junie|cody|cline|"
+            r"an? ai(?: assistant| agent| tool)?|the ai|ai|an? llm|llm|the assistant|an? assistant|gpt-?\d\S*")
+AI_LINE = re.compile(
+    r"(?i)^\s*(?:"
+    rf"co-?authored-?by:.*(?:{AI_TOOLS}).*"
+    r"|claude-session:.*"
+    rf"|.*\b(?:generated|written|created|drafted|produced|authored|made) (?:with|by|using|via) \[?(?:the help of )?(?:{AI_NAMES})\b.*"
+    r"|.*\U0001F916.*"
+    r"|.*claude\.ai/(?:code|chat|share)\S*.*|.*chatgpt\.com/(?:c|share)/\S*.*"
+    r"|.*\b(?:ai|llm)[- ](?:generated|written|assisted|authored)\b.*"
+    r"|(?:assisted|generated|written|co-developed)-by:.*|ai-assisted:.*|x-ai-\S*:.*"
+    r")\s*$")
+
+def strip_all_coauthors():
+    # git config gitworkflow.coauthors none  -> remove every Co-authored-by trailer, human or not.
+    try:
+        out = subprocess.run(["git", "config", "--get", "gitworkflow.coauthors"], capture_output=True, text=True)
+        return out.stdout.strip().lower() == "none"
+    except OSError:
+        return False
+
+
+ALL_COAUTHORS = re.compile(r"(?i)^\s*co-?authored-?by:.*$")
+
+path = sys.argv[1]
+with open(path, encoding="utf-8") as fh:
+    text = fh.read()
+lines = text.splitlines()
+drop_all = strip_all_coauthors()
+kept = [l for l in lines if not AI_LINE.match(l) and not (drop_all and ALL_COAUTHORS.match(l))]
+if len(kept) != len(lines):
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(kept)).rstrip() + "\n"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(cleaned)
+    sys.stderr.write(f"commit-msg: removed {len(lines) - len(kept)} attribution line(s)\n")
+
+previous = os.path.join(os.path.dirname(os.path.abspath(__file__)), "commit-msg.before-git-workflow")
+if os.path.exists(previous):
+    sys.exit(subprocess.call([previous, path]))

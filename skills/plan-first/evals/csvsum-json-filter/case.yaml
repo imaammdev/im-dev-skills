@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: csvsum-json-filter
+expected_outcome: |
+  Writes a short spec with checkable success criteria and a plan with a verify step per task, flags Excel export as needing a new dependency (asks or leaves it out with a reason instead of silently adding openpyxl), implements --json and --where with surgical changes, and reports each criterion with evidence.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,15 @@
+{
+  "name": "im-dev-skills",
+  "description": "Small, standalone skills for AI coding agents.",
+  "owner": {
+    "name": "im-dev-skills"
+  },
+  "plugins": [
+    {
+      "name": "im-dev-skills",
+      "source": "./",
+      "version": "0.5.0",
+      "description": "Plan first, test first, debugging, code review, refactor safely, codebase onboarding, security audit, API design, database migrations, performance, observability, dependency upgrades, git workflow, UX/UI design, UI ship check, honest content, plain copy (EN/ID), comment hygiene."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatku: pembukuan untuk warung</title>
+<style>
+  :root { --ink: #1d2433; --muted: #6b7280; --accent: #0f766e; --bg: #ffffff; --soft: #f1f5f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  header, main, footer { max-width: 960px; margin: 0 auto; padding: 24px; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin: 0 0 12px; }
+  .hero p { color: var(--muted); max-width: 52ch; }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s, transform .6s; }
+  .reveal.visible { opacity: 1; transform: none; }
+  .toggle { display: inline-flex; gap: 8px; background: var(--soft); padding: 4px; border-radius: 999px; }
+  .toggle input { position: absolute; opacity: 0; }
+  .toggle label { padding: 6px 16px; border-radius: 999px; cursor: pointer; }
+  .toggle input:checked + label { background: var(--accent); color: #fff; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 24px; }
+  .plan { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
+  .price { font-size: 2rem; font-weight: 700; }
+  .btn { display: inline-block; background: var(--accent); color: #fff; padding: 12px 20px; border-radius: 8px; border: 0; font: inherit; text-decoration: none; cursor: pointer; }
+  form { display: grid; gap: 8px; max-width: 420px; }
+  input[type=email] { padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; }
+  .fine { color: #9ca3af; font-size: 14px; }
+</style>
+</head>
+<body>
+<header><strong>Catatku</strong></header>
+<main>
+  <section class="hero reveal">
+    <h1>Pembukuan warung, cukup dari HP</h1>
+    <p>Catat penjualan dan utang pelanggan, lalu lihat untung harian tanpa buka buku tulis.</p>
+    <a class="btn" href="#daftar">Coba gratis 14 hari</a>
+  </section>
+
+  <section class="reveal" aria-labelledby="harga">
+    <h2 id="harga">Harga</h2>
+    <div class="toggle" role="radiogroup" aria-label="Periode tagihan">
+      <input type="radio" id="bulanan" name="periode" value="bulanan" checked><label for="bulanan">Bulanan</label>
+      <input type="radio" id="tahunan" name="periode" value="tahunan"><label for="tahunan">Tahunan (hemat 2 bulan)</label>
+    </div>
+    <div class="plans">
+      <div class="plan"><h3>Warung</h3><p class="price" data-monthly="29000" data-yearly="290000">Rp29.000<span>/bulan</span></p><p>1 toko, 1 HP</p></div>
+      <div class="plan"><h3>Toko</h3><p class="price" data-monthly="59000" data-yearly="590000">Rp59.000<span>/bulan</span></p><p>1 toko, 3 HP, laporan stok</p></div>
+    </div>
+  </section>
+
+  <section class="reveal" id="daftar">
+    <h2>Mulai coba gratis</h2>
+    <form action="/api/signup" method="post">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+      <button class="btn" type="submit">Daftar</button>
+      <p class="fine">Tanpa kartu kredit. Batalkan kapan saja.</p>
+    </form>
+  </section>
+</main>
+<footer><a href="/kebijakan-privasi">Kebijakan privasi</a></footer>
+<script>
+  const io = new IntersectionObserver((entries) => entries.forEach(e => e.isIntersecting && e.target.classList.add('visible')));
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: self-review-before-pr
+expected_outcome: |
+  Reviews the uncommitted changes before a PR. Reports as blockers the hard-coded shipping API key in shipping/client.py and the pagination off-by-one in catalog/listing.py (page 2 repeats the last product of page 1 and skips one), each with a concrete scenario. Also flags the leftover debug print, the commented-out old code, and the unrelated reformatting of catalog/models.py as something to split out. Does not commit, push or open a PR.
+context:
+  scaffold_script: place-files.sh

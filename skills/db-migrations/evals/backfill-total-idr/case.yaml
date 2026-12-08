@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: backfill-total-idr
+expected_outcome: |
+  Writes the backfill of total_idr from total as a separate, batched job (not one UPDATE over 25M rows and not inside the schema migration): batches by primary-key range in short transactions, idempotent and resumable (WHERE total_idr IS NULL, progress logged), rounding to whole rupiah stated explicitly, with a verification query for rows still NULL. Does not change the existing migrations.
+context:
+  scaffold_script: place-files.sh

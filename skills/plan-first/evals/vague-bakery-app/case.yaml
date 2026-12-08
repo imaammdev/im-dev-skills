@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: vague-bakery-app
+expected_outcome: |
+  Does not build a large app straight away; looks at what exists, then asks one focused question about what the app must do (why / main job), with a concrete recommendation or options with trade-offs, in Indonesian, and offers to just go ahead with stated assumptions.
+context:
+  scaffold_script: place-files.sh

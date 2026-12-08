@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: invoice-low-totals
+expected_outcome: |
+  Traces the wrong totals to parse_amount, which assumes Indonesian separators and breaks on Tokopedia's English-format thousands ('1,500,000'); fixes parsing for both formats at the source, adds regression tests with the Tokopedia format, keeps the existing tests passing, and does not patch the display.
+context:
+  scaffold_script: place-files.sh

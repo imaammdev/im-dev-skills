@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ship-ready-pricing-page
+expected_outcome: |
+  Finds and fixes: content hidden until a script reveals it (opacity 0 without JS), the Bulanan/Tahunan toggle that does not change prices, and the low-contrast fine print; notes that the form posts to /api/signup which does not exist here; verification note lists only checks actually run after the last edit.
+context:
+  scaffold_script: place-files.sh

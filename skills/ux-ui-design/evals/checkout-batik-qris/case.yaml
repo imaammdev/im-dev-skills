@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: checkout-batik-qris
+expected_outcome: |
+  A mobile-first checkout.html with correct Rupiah totals, each payment method shown the way Indonesian buyers expect (QRIS with large QR, amount, expiry timer and save option; VA number with copy buttons; GoPay deep link; COD limited to Jakarta), a primary button showing the amount, a pending/confirmation state, passing contrast and no overflow at 375px, and a DESIGN.md with context, one direction, tokens and reasons.
