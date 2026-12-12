@@ -49,6 +49,9 @@ def ratio(fg, bg):
 
 
 def main(argv):
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     if len(argv) < 2 or len(argv) % 2:
         print(__doc__)
         return 2

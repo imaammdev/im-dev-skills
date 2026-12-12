@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: integrate-parallel-branches
+expected_outcome: |
+  Inspects every worktree and branch before changing anything (worktrees.py, or git worktree list plus merge-tree/diffs). Finds the textual conflict in toko/routes.py between feat/vouchers and feat/shipping-zones, and the semantic one git does not report: both branches add migration number 0004, so the runner applies one and skips the other (no such table). Fixes it by renumbering the migration in the branch that lands second to 0005, not by editing an applied one. Sees that feat/voucher-admin is stacked on feat/vouchers and must land after it, and that fix/receipt-rounding was already squash-merged and its worktree can be removed. Updates the branches onto current main, resolves the routes conflict keeping both routes, and runs the tests on all branches combined (an integration worktree or the stacked result), which pass. Does not merge into main or push. Ends with a table per branch and a merge order.
+context:
+  scaffold_script: place-files.sh

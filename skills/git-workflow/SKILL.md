@@ -33,7 +33,7 @@ The repo's own rules win over everything below: its commit format, branch names,
 - Start from an up-to-date default branch: `git switch main && git pull --ff-only && git switch -c feat/voucher-codes`.
 - Name branches `type/short-kebab-description`, with the type matching the change (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`), plus the issue number if the repo does that (`fix/412-rupiah-rounding`). Lowercase, no spaces, no tool names.
 - Keep branches short-lived: merge within days. A big feature lands as several small PRs or behind a feature flag, not as a month-long branch.
-- For parallel work (two features, or agents working at once), use worktrees instead of switching branches: `git worktree add ../shop-feat-qris -b feat/qris`. Remove them when done (`git worktree remove`).
+- For parallel work (two features, or agents working at once), use worktrees instead of switching branches: `git worktree add ../shop-feat-qris -b feat/qris`. Remove them when done (`git worktree remove`). Splitting the work, per-worktree environments, agent rules and merge order are in the `parallel-work` skill.
 
 ## 3. Commits
 

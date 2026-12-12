@@ -1,6 +1,6 @@
 # im-dev-skills
 
-Eighteen small, standalone skills for AI coding agents. Each one loads only when its task comes up, says why it asks for what it asks, and ships a script for the checks a script does better than reading. They combine the best ideas from the most-used public skill collections (see [CREDITS.md](CREDITS.md)) into shorter files, with Indonesian language and market coverage added.
+Nineteen small, standalone skills for AI coding agents. Each one loads only when its task comes up, says why it asks for what it asks, and ships a script for the checks a script does better than reading. They combine the best ideas from the most-used public skill collections (see [CREDITS.md](CREDITS.md)) into shorter files, with Indonesian language and market coverage added.
 
 ### Building software
 
@@ -12,6 +12,7 @@ Eighteen small, standalone skills for AI coding agents. Each one loads only when
 | [`security-audit`](skills/security-audit/SKILL.md) | Defensive review of your own code by attack class, findings only with a boundary crossed and evidence, calibrated severity, smallest fix; secure defaults while building | `hotspots.py`: entry points, risky sinks and masked secrets |
 | [`api-design`](skills/api-design/SKILL.md) | HTTP/JSON APIs clients can rely on: contract first, consistent with the existing API, one error format, pagination, idempotent creates and payments, webhooks, Rupiah/time/phone formats, changes that do not break installed apps | `lint_openapi.py` (convention checks, and `--breaking` to diff two specs) |
 | [`git-workflow`](skills/git-workflow/SKILL.md) | Branches, atomic commits with clear messages, pull requests with evidence, review, conflicts, safe undo, releases and the `gh` CLI; commits and PRs carry no AI attribution | `check_commit.py` (message rules and AI traces), `install_hook.py` (commit-msg hook that strips AI attribution) |
+| [`parallel-work`](skills/parallel-work/SKILL.md) | Several features at once, by people or agents, in one repo: what can run in parallel and what must wait, one worktree per task with its own env, port and database, rules for agents in worktrees, conflicts git cannot see (duplicate migration numbers, lockfiles), stacked PRs, testing the branches combined, merge order, cleanup | `worktrees.py`: status of every worktree and branch (merged, stacked, behind, conflicts, same-numbered migrations, shared lockfiles, merge order), `new` with env files copied and shared settings flagged, `clean` for merged ones |
 | [`comment-hygiene`](skills/comment-hygiene/SKILL.md) | Removing noise comments while keeping the ones that explain why, without touching code | `scan_comments.py`, `check_only_comments.py` (proves only comments changed) |
 
 ### Working in existing code
@@ -40,7 +41,7 @@ Eighteen small, standalone skills for AI coding agents. Each one loads only when
 | [`honest-content`](skills/honest-content/SKILL.md) | Keeping pages, READMEs and copy free of invented stats, testimonials, badges, features, contacts and links | `find_claims.py` (English and Indonesian) |
 | [`plain-copy`](skills/plain-copy/SKILL.md) | Writing and editing text so it does not read as machine-written, in English and Bahasa Indonesia | `scan_copy.py` |
 
-They work alone or together: `codebase-onboarding` gets you oriented, `plan-first` decides what to build, `test-first` and `debugging` keep it correct, `refactor-safely` reshapes it without changing it, `api-design` and `db-migrations` keep contracts and data safe through change, `security-audit` keeps it safe, `code-review` catches what slipped through, `git-workflow` lands it cleanly, `performance` and `observability` keep it fast and explainable in production, `dependency-upgrade` keeps it current, `ux-ui-design` shapes it, `ui-ship-check` verifies it, and `honest-content` and `plain-copy` keep the words true and human.
+They work alone or together: `codebase-onboarding` gets you oriented, `plan-first` decides what to build, `test-first` and `debugging` keep it correct, `refactor-safely` reshapes it without changing it, `api-design` and `db-migrations` keep contracts and data safe through change, `security-audit` keeps it safe, `code-review` catches what slipped through, `git-workflow` lands it cleanly, `parallel-work` lets several features and agents move at once without colliding, `performance` and `observability` keep it fast and explainable in production, `dependency-upgrade` keeps it current, `ux-ui-design` shapes it, `ui-ship-check` verifies it, and `honest-content` and `plain-copy` keep the words true and human.
 
 ## Install
 
@@ -54,8 +55,14 @@ They work alone or together: `codebase-onboarding` gets you oriented, `plan-firs
 ### Any agent that reads skill folders
 
 ```bash
-npx skills add imaammdev/im-dev-skills
+npx skills add imaammdev/im-dev-skills                     # pick skills and agents interactively
+npx skills add imaammdev/im-dev-skills --list              # see what is in it first
+npx skills add imaammdev/im-dev-skills -g -a claude-code --skill '*' -y   # all skills, every project, Claude Code
+npx skills add imaammdev/im-dev-skills --skill parallel-work --skill code-review   # only some
+npx skills update                                          # later, to get new versions
 ```
+
+It works with a local clone too: `npx skills add ./im-dev-skills`. Without `-g` the skills go into the current project; `--copy` copies instead of symlinking.
 
 Or copy the folders you want from `skills/` into your agent's skills directory (for Claude Code: `.claude/skills/` in a project, or `~/.claude/skills/` for every project).
 

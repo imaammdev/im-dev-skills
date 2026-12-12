@@ -113,6 +113,9 @@ def git(*args):
 
 
 def main(argv):
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
     results = []
     if argv[:1] == ["--git"]:
         rest = argv[1:]

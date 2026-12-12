@@ -1,7 +1,7 @@
 {
   "name": "im-dev-skills",
-  "version": "0.5.0",
-  "description": "Eighteen small skills for AI coding agents: plan before code, test first with evidence, root-cause debugging, code review with proven findings, refactoring that provably keeps behaviour, fast onboarding to unfamiliar repos, defensive security review, API design that does not break clients, zero-downtime database migrations, performance work measured before and after, observability without personal data in logs, dependency upgrades without surprises, git and GitHub workflow without AI attribution, UX/UI design without the generated look, UI checked in a real browser, honest content, plain copy (English and Indonesian), and clean code comments.",
+  "version": "0.6.0",
+  "description": "Nineteen small skills for AI coding agents: plan before code, test first with evidence, root-cause debugging, code review with proven findings, refactoring that provably keeps behaviour, fast onboarding to unfamiliar repos, defensive security review, API design that does not break clients, zero-downtime database migrations, performance work measured before and after, observability without personal data in logs, dependency upgrades without surprises, git and GitHub workflow without AI attribution, several features and agents in parallel with worktrees, UX/UI design without the generated look, UI checked in a real browser, honest content, plain copy (English and Indonesian), and clean code comments.",
   "license": "MIT",
   "keywords": [
     "agent-skills",
@@ -25,7 +25,9 @@
     "performance",
     "observability",
     "logging",
-    "dependencies"
+    "dependencies",
+    "git-worktree",
+    "parallel-agents"
   ],
   "skills": [
     "./skills/"

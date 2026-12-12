@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: split-for-parallel-agents
+expected_outcome: |
+  Reads the code before splitting. Sees that renaming harga to price_idr touches products, checkout, orders and both migrations: the same files the voucher (checkout) and WhatsApp (orders.mark_paid) tasks need, so it does not run the rename alongside them; it runs it first (or last) alone, or makes it the only owner of those files. Assigns distinct migration numbers to vouchers and notifications (the runner uses sequential numbers; 0003 is next) or gives migrations a single owner. Creates one worktree per parallel task from main on its own branch, copies .env into each, and notices that .env points every worktree at the same /tmp/toko-dev.sqlite and PORT 8000, giving each worktree its own database path and port. Runs the tests once in a worktree as a baseline. Writes a plan with owned files, must-not-touch files, dependencies and done-when per task, plus a brief per agent with the worktree rules. Implements no feature and leaves main's code unchanged.
+context:
+  scaffold_script: place-files.sh
