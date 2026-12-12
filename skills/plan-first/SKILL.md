@@ -1,6 +1,6 @@
 ---
 name: plan-first
-description: Work out what to build before building it, sized to the task. Reads the project first, asks only the questions whose answers change what gets built (one at a time, each with a recommended answer), states assumptions, writes a short spec with measurable success criteria and a plan of small verifiable tasks, then builds the simplest thing that meets it with surgical changes. Use for new features, new projects, refactors and anything touching several files or taking more than about 30 minutes, when a request is vague ("build me an app for my shop", "add payments"), when the user asks to plan, spec, brainstorm, "grill me" or "think it through first", and before starting long agent work. Skip it for one-line fixes and requests that already say exactly what to do.
+description: Work out what to build before building it, sized to the task. Use for new features, new projects, refactors and anything touching several files or taking more than about 30 minutes, when a request is vague ("build me an app for my shop", "add payments"), when asked to plan, spec, brainstorm or "grill me", and before long agent work. Skip it for one-line fixes and requests that already say exactly what to do. Asks only what changes the build, then writes a short spec with measurable criteria and small verifiable tasks.
 ---
 
 # plan-first

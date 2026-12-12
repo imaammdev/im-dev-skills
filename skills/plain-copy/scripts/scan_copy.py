@@ -21,7 +21,8 @@ TEXT_EXT = {".md", ".mdx", ".txt", ".markdown", ".rst"}
 MARKUP_EXT = {".html", ".htm", ".vue", ".svelte", ".astro", ".php", ".erb", ".hbs", ".njk", ".liquid"}
 JSX_EXT = {".jsx", ".tsx"}
 SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", ".nuxt", "out", "coverage",
-             "vendor", ".venv", "venv", "__pycache__", ".svelte-kit", ".astro", ".cache"}
+             "vendor", ".venv", "venv", "__pycache__", ".svelte-kit", ".astro", ".cache", ".worktrees", ".claude",
+             "site-packages"}
 
 
 def words(*items):
@@ -260,6 +261,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+")
     ap.add_argument("--lang", choices=["en", "id", "auto"], default="auto")
+    ap.add_argument("--max", type=int, default=100, help="hits to print (default 100; 0 = all)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -278,17 +280,24 @@ def main():
     if args.json:
         print(json.dumps({"languages": langs, "hits": all_hits}, ensure_ascii=False, indent=2))
         return 0
+    with_hits = {h["file"] for h in all_hits}
     for name, lang in langs.items():
-        print(f"# {name}: scanned as {'Indonesian' if lang == 'id' else 'English'}")
+        if len(langs) <= 10 or name in with_hits:
+            print(f"# {name}: scanned as {'Indonesian' if lang == 'id' else 'English'}")
     if not all_hits:
-        print("No common tells found. Still read it once as the reader.")
+        print(f"No common tells found in {len(langs)} files. Still read it once as the reader.")
         return 0
-    for h in all_hits:
-        print(f"{h['file']}:{h['line']}: [{h['kind']}] \"{h['match']}\"  | {h['text']}")
     counts = {}
     for h in all_hits:
         counts[h["kind"]] = counts.get(h["kind"], 0) + 1
-    print(f"\n{len(all_hits)} hits: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
+    print(f"{len(all_hits)} hits in {len(with_hits)} of {len(langs)} files: "
+          + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1])))
+    shown = all_hits if args.max <= 0 else all_hits[:args.max]
+    for h in shown:
+        print(f"{h['file']}:{h['line']}: [{h['kind']}] \"{h['match']}\"  | {h['text']}")
+    rest = len(all_hits) - len(shown)
+    if rest:
+        print(f"... {rest} more not shown. Narrow the paths, or pass --max 0 for all of them (--json for machine output).")
     print("Rewrite each real one around its point (a synonym keeps the tell); ignore hits that are fine in context.")
     return 0
 

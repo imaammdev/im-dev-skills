@@ -16,15 +16,18 @@ Usage:
     check_migration.py migrations/                     # every migration-looking file under it
     check_migration.py db/migrate/20261201_add_channel.rb app/migrations/0042_x.py
     check_migration.py migrations/ --engine mysql --json
+    check_migration.py migrations/ --since origin/main   # only migrations added or changed since then
 Exit code 1 when a high finding exists (use --warn-only to always exit 0).
 """
 import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
-SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", "target"}
+SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", "target",
+             ".worktrees", ".claude", "site-packages"}
 CODE_EXT = {".py", ".rb", ".php", ".js", ".ts", ".mjs", ".cjs"}
 MIGRATION_PATH = re.compile(r"migrat|alembic|db/migrate|schema|changelog|flyway|liquibase", re.I)
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
@@ -384,16 +387,41 @@ def files_from(paths):
                     yield full
 
 
+def changed_since(ref, where):
+    """Real paths of files added or changed since ref, including uncommitted and untracked ones."""
+    cwd = where if os.path.isdir(where) else (os.path.dirname(where) or ".")
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd, capture_output=True, text=True)
+    if top.returncode != 0:
+        print("--since needs a git repository: " + top.stderr.strip(), file=sys.stderr)
+        sys.exit(2)
+    root = top.stdout.strip()
+    diff = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AMR", ref], cwd=root,
+                          capture_output=True, text=True)
+    if diff.returncode != 0:
+        print(f"--since {ref}: " + diff.stderr.strip().splitlines()[0], file=sys.stderr)
+        sys.exit(2)
+    new = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=root, capture_output=True, text=True)
+    names = diff.stdout.splitlines() + new.stdout.splitlines()
+    return {os.path.realpath(os.path.join(root, n)) for n in names if n}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+", help="migration files or folders")
     ap.add_argument("--engine", choices=["postgres", "mysql", "sqlite"], default="postgres")
+    ap.add_argument("--since", metavar="REF",
+                    help="only migrations added or changed since this git ref (plus uncommitted and untracked ones), "
+                         "e.g. --since origin/main: skips the old migrations that already ran")
+    ap.add_argument("--max", type=int, default=10, help="locations listed per kind of finding (default 10; 0 = all)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--warn-only", action="store_true", help="exit 0 even with high findings")
     a = ap.parse_args()
 
+    only = changed_since(a.since, a.paths[0]) if a.since else None
     rep, scanned = Report(), 0
     for path in files_from(a.paths):
+        if only is not None and os.path.realpath(path) not in only:
+            continue
         try:
             text = open(path, encoding="utf-8", errors="replace").read()
         except OSError as exc:
@@ -420,11 +448,23 @@ def main():
     else:
         if not scanned:
             print("No migration files found (looked for *.sql, and code files under a migrations-like path).")
-        for it in items:
-            print(f"{it['path']}:{it['line']}  {it['severity'].upper():<6} {it['code']}\n"
-                  f"    {it['message']}\n    fix: {it['fix']}")
-        print(f"\n{scanned} files, engine {a.engine}: {counts['high']} high, {counts['medium']} medium, "
+        print(f"{scanned} file{'' if scanned == 1 else 's'}" + (f" changed since {a.since}" if a.since else "")
+              + f", engine {a.engine}: {counts['high']} high, {counts['medium']} medium, "
               f"{counts['low']} low. Text checks only: table sizes and deploy order still need a human.")
+        if scanned > 20 and not a.since:
+            print("This includes migrations that already ran. To check only new ones, pass the files or --since origin/main.")
+        # One block per kind of finding: the explanation once, then where it occurs.
+        groups = {}
+        for it in items:
+            groups.setdefault((SEVERITY_ORDER[it["severity"]], it["code"], it["message"], it["fix"]), []).append(it)
+        for (_, code, message, fix), its in sorted(groups.items(), key=lambda kv: (kv[0][0], -len(kv[1]), kv[0][1])):
+            print(f"\n{its[0]['severity'].upper():<6} {code}" + (f"  ({len(its)} places)" if len(its) > 1 else "")
+                  + f"\n    {message}\n    fix: {fix}")
+            shown = its if a.max <= 0 else its[:a.max]
+            for it in shown:
+                print(f"    {it['path']}:{it['line']}")
+            if len(its) > len(shown):
+                print(f"    ... {len(its) - len(shown)} more (--max 0 for all, --json for machine output)")
     sys.exit(1 if counts["high"] and not a.warn_only else 0)
 
 

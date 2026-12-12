@@ -74,10 +74,12 @@ Zip a skill folder (for example `skills/plain-copy/`) and upload it under Settin
 
 - Python 3.9+ for the scripts (standard library only).
 - `check_page.py` also needs Playwright: `pip install playwright && python -m playwright install chromium`.
+- `lint_openapi.py` needs PyYAML for YAML specs (`pip install pyyaml`); JSON specs work without it.
 
 ## Design notes
 
-- **Small on purpose.** Each SKILL.md is under 150 lines; detail lives in `references/` and is read only when needed.
+- **Small on purpose.** Each SKILL.md is under 150 lines; detail lives in `references/` and is read only when needed. Descriptions, which an agent loads in every session, are under 600 characters and say when to use the skill in the first two sentences.
+- **Scripts are written for an agent to read.** Totals come first, output is capped with a note on what was left out, and a repeated finding is explained once, so a scan of a large repository does not flood the context.
 - **No ceremony.** No mode questions, no mandatory report templates, no instructions to override other skills or the user.
 - **Explain, don't shout.** Each rule says why it exists, so the agent can apply it to cases the rule did not foresee.
 - **Evidence over claims.** Every skill ends with what was actually run or checked, and says what was not.
@@ -85,7 +87,14 @@ Zip a skill folder (for example `skills/plain-copy/`) and upload it under Settin
 
 ## Tests
 
-Each skill has test cases in `evals/` in the format `claude plugin eval` reads:
+Two checks run in CI on Python 3.9 and 3.13, and locally in a few seconds:
+
+```bash
+python3 tools/check_skills.py             # every skill: frontmatter, sizes, files and flags named in the docs, evals
+python3 -m unittest discover -s tests     # every script against a small input with a known problem
+```
+
+Each skill also has test cases in `evals/` in the format `claude plugin eval` reads, which compare an agent with the skill against one without it:
 
 ```bash
 cd skills/plain-copy && claude plugin eval . --allow-tools Write,Edit,Bash --scaffold

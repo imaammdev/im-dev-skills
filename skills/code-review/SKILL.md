@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a diff, branch or pull request the way a careful senior engineer does, and report only findings that hold up. Reads the intent first, triages the riskiest files, hunts in priority order (correctness, security, data and contracts, tests, then design), proves each finding with a concrete input and wrong result, ranks by severity, and keeps nits few. Use when asked to review a PR, a branch, a diff, "my changes", someone else's code, to "check this before I merge", "give it a once-over", "review dong", or before opening your own PR, even if the user only asks "is this OK?".
+description: Review a diff, branch or pull request like a careful senior engineer and report only findings that hold up. Use when asked to review a PR, a branch, a diff or "my changes", to "check this before I merge", "review dong", or before opening your own PR, even for "is this OK?". Reads the intent first, triages the riskiest files, proves each finding with a concrete input and wrong result, ranks by severity and keeps nits few.
 ---
 
 # code-review

@@ -83,6 +83,18 @@ SECRETS = [
 PLACEHOLDER = re.compile(r"(?i)x{4,}|your[_-]|example|changeme|dummy|placeholder|<[^>]+>|\$\{|process\.env|os\.environ|getenv|test|sample|fake|\*{3,}")
 
 
+def _prepare(table):
+    """(kind, compiled, multiline twin). The twin searches a whole file at once to skip patterns it cannot contain."""
+    out = []
+    for kind, rx in table:
+        c = re.compile(rx)
+        out.append((kind, c, re.compile(c.pattern, c.flags | re.M)))
+    return out
+
+
+ENTRIES, SINKS, SECRETS = _prepare(ENTRIES), _prepare(SINKS), _prepare(SECRETS)
+
+
 def mask(value):
     if len(value) <= 8:
         return "…" * 3
@@ -91,8 +103,8 @@ def mask(value):
 
 def redact(line):
     """Mask anything that looks like a secret, so no printed line leaks one."""
-    for _, rx in SECRETS:
-        for m in re.finditer(rx, line):
+    for _, rx, _m in SECRETS:
+        for m in rx.finditer(line):
             if not PLACEHOLDER.search(m.group(1)):
                 line = line.replace(m.group(1), mask(m.group(1)))
     return line
@@ -121,29 +133,34 @@ def scan(path, want_secrets, only):
     hits = []
     try:
         with open(path, encoding="utf-8", errors="replace") as fh:
-            lines = fh.read().splitlines()
+            text = fh.read()
     except OSError:
         return hits
+    # Most files contain none of the patterns: test each once on the whole text, then only run
+    # the ones that can match line by line.
     groups = []
     if only in (None, "entries"):
-        groups.append(("entry", ENTRIES))
+        groups.append(("entry", [(k, rx) for k, rx, m in ENTRIES if m.search(text)]))
     if only in (None, "sinks"):
-        groups.append(("sink", SINKS))
-    for i, line in enumerate(lines, 1):
+        groups.append(("sink", [(k, rx) for k, rx, m in SINKS if m.search(text)]))
+    groups = [g for g in groups if g[1]]
+    secrets = [(k, rx) for k, rx, m in SECRETS if m.search(text)] if want_secrets else []
+    if not groups and not secrets:
+        return hits
+    for i, line in enumerate(text.splitlines(), 1):
         if len(line) > 1500:
             continue
         for group, pats in groups:
             for kind, rx in pats:
-                if re.search(rx, line):
+                if rx.search(line):
                     hits.append({"group": group, "kind": kind, "file": path, "line": i, "text": redact(line.strip())[:160]})
                     break
-        if want_secrets:
-            for kind, rx in SECRETS:
-                m = re.search(rx, line)
-                if m and not PLACEHOLDER.search(m.group(1)):
-                    shown = redact(line.strip())[:160]
-                    hits.append({"group": "secret", "kind": kind, "file": path, "line": i, "text": shown})
-                    break
+        for kind, rx in secrets:
+            m = rx.search(line)
+            if m and not PLACEHOLDER.search(m.group(1)):
+                shown = redact(line.strip())[:160]
+                hits.append({"group": "secret", "kind": kind, "file": path, "line": i, "text": shown})
+                break
     return hits
 
 

@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: Design and change HTTP/JSON APIs that clients can rely on for years. Contract first (OpenAPI), consistent with the API that already exists, resources and status codes, one error format with field-level details, validation at the boundary, pagination, filtering, idempotent creates and payments, long-running jobs, webhooks you send and receive, versioning without breaking clients, and data formats for money (Rupiah), time and phone numbers. Use when adding or changing endpoints, designing a backend for a web or mobile app, writing or reviewing an OpenAPI spec, adding webhooks, renaming or removing fields, or when the user asks how an API should look, even if they only say "add an endpoint for X".
+description: Design and change HTTP/JSON APIs that clients can rely on for years. Use when adding or changing endpoints, designing a backend for a web or mobile app, writing or reviewing an OpenAPI spec, adding webhooks, renaming or removing fields, or asked how an API should look, even for "add an endpoint for X". Covers contract first, one error format, pagination, idempotent creates and payments, changes that do not break clients, and Rupiah, time and phone formats.
 ---
 
 # api-design
@@ -26,7 +26,7 @@ python3 <this skill's folder>/scripts/lint_openapi.py openapi.yaml              
 python3 <this skill's folder>/scripts/lint_openapi.py --breaking old.yaml new.yaml # what would break clients
 ```
 
-`assets/openapi.template.yaml` is a small starting spec with the shared pieces (error schema, pagination, security, a list and a create endpoint).
+YAML specs need PyYAML (`pip install pyyaml`); JSON specs do not. `assets/openapi.template.yaml` is a small starting spec with the shared pieces (error schema, pagination, security, a list and a create endpoint).
 
 ## 3. Resources and methods
 

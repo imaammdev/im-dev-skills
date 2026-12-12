@@ -1,13 +1,13 @@
 ---
 name: parallel-work
-description: Run several features at once in one repository, by people or AI agents, without them breaking each other. Covers deciding what can run in parallel and what must wait, landing shared pieces first, one git worktree and branch per task, isolating each worktree's env files, ports, databases and containers, rules for agents working in a worktree, staying close to main, conflicts git cannot see (duplicate migration numbers, lockfiles, two features claiming the same route or key), stacked branches and PRs, testing the branches combined, merge order, and cleaning up. Use whenever the user wants to work on more than one feature or fix at the same time, run agents or subagents in parallel, use git worktree, split a big change across branches, stack PRs, or merge branches that were built side by side, even if they only say "do these three at once".
+description: Run several features at once in one repository, by people or AI agents, without them breaking each other. Use whenever the user wants more than one feature or fix worked on at the same time, agents or subagents in parallel, git worktree, a big change split across branches, stacked PRs, or branches built side by side merged, even for "do these three at once". Covers what can run in parallel, one worktree per task with its own env, port and database, conflicts git cannot see, merge order and cleanup.
 ---
 
 # parallel-work
 
 Running three agents at once is only faster if their work fits back together. The time saved in parallel is easily lost at the end: two branches that both edited the same function, two migrations numbered 0004, a lockfile merged by hand, one agent's dev server killing another's on port 3000, or an agent that ran `git checkout .` in the wrong folder and wiped someone else's work. Most of the work here is done before anyone starts coding, and the rest at the end, when the branches are put back together.
 
-`scripts/worktrees.py` shows every worktree and branch and how they relate (merged, stacked, behind, conflicting) without changing anything, creates worktrees with their untracked config, and removes merged ones.
+`scripts/worktrees.py` shows every worktree and branch and how they relate (merged, stacked, behind, conflicting) without changing anything, creates worktrees with their untracked config, and removes merged ones. Run it as `python3 <this skill's folder>/scripts/worktrees.py` from inside the repository; `worktrees.py` below means that.
 
 ## 1. Decide what can run in parallel
 
@@ -30,7 +30,7 @@ A worktree is a second working folder for the same repository: a different branc
 
 ```bash
 git fetch origin
-python3 scripts/worktrees.py new vouchers            # ../<repo>-wt/vouchers on feat/vouchers from origin's default branch
+python3 <this skill's folder>/scripts/worktrees.py new vouchers   # ../<repo>-wt/vouchers on feat/vouchers from the default branch
 git worktree add ../shop-wt/qris -b feat/qris origin/main   # the same by hand
 git worktree list
 ```

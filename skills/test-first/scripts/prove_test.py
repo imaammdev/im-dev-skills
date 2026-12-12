@@ -24,6 +24,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -79,16 +80,18 @@ def main():
     backup = Path(tempfile.mkdtemp(prefix="prove_test_"))
     saved = {}
     for i, (p, rel, _) in enumerate(files):
-        saved[p] = (p.read_bytes(), p.stat().st_mode)
+        st = p.stat()
+        saved[p] = (p.read_bytes(), st.st_mode, st.st_atime_ns, st.st_mtime_ns)
         shutil.copy2(p, backup / f"{i}_{p.name}")
 
     def restore():
         problems = []
-        for p, (data, mode) in saved.items():
+        for p, (data, mode, atime_ns, mtime_ns) in saved.items():
             try:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(data)
                 os.chmod(p, mode)
+                os.utime(p, ns=(atime_ns, mtime_ns))      # the original timestamp, see below
             except OSError as exc:
                 problems.append(f"{p}: {exc}")
         if problems:
@@ -106,6 +109,12 @@ def main():
                 p.unlink()
             else:
                 p.write_bytes(old)
+                # Caches keyed on size and modification time (Python's .pyc files, make, incremental
+                # compilers) cannot tell a same-sized file swapped within one second from the original,
+                # and would run stale code. Give the old version a clearly different timestamp, and
+                # give the fix its own timestamp back afterwards.
+                later = max(time.time_ns(), saved[p][3]) + 2_000_000_000
+                os.utime(p, ns=(later, later))
         red_code, red_out = run_test(a.test, a.timeout, os.getcwd())
     finally:
         restore()

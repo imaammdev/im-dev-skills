@@ -1,6 +1,6 @@
 ---
 name: ux-ui-design
-description: Design the UX and UI of web and mobile-web products with proven interaction patterns and the current (2026-2027) visual direction, without the generated look. Covers flows, navigation, forms, checkout and payments (including Indonesian QRIS, virtual accounts and WhatsApp), onboarding, search, dashboards, AI and agent features, landing pages, and a visual system written down as DESIGN.md (color, type, spacing, motion tokens). Use when asked to design, redesign, modernize, restyle, or "make it look 2027", when a page "looks generic", "looks AI-made" or "looks like a template", to plan a flow or screen before building, to choose a layout or pattern, to create a design system or DESIGN.md, or to add an AI feature to a product, even if the user only says "make it look good" or "make it modern".
+description: Design the UX and UI of web and mobile-web products with proven patterns and the current (2026-2027) visual direction, without the generated look. Use when asked to design, redesign, modernize or restyle, when a page "looks generic", "looks AI-made" or "like a template", to plan a flow or screen, choose a pattern, create a design system or DESIGN.md, or add an AI feature, even for "make it look good". Covers flows, forms, checkout with QRIS and virtual accounts, dashboards, landing pages and design tokens.
 ---
 
 # ux-ui-design
@@ -54,7 +54,7 @@ Build with the current platform (container queries, `:has()`, `<dialog>`, `popov
 - Colors and fonts only through tokens; no literal values in components.
 - Never `transition: all`; animate `transform` and `opacity`, not `width`, `height`, `top` or `left`. Motion 150-300 ms for feedback, up to ~500 ms for page transitions, with a `prefers-reduced-motion` fallback.
 - Content is visible without JavaScript and before any reveal animation runs.
-- No horizontal scroll at 360 px: `overflow-x: clip` (not `hidden`) on `html` and `body`, `minmax(0, 1fr)` grid tracks, `overflow-wrap: anywhere` on long words, URLs and emails.
+- No horizontal scroll from 320 px up: `overflow-x: clip` (not `hidden`) on `html` and `body`, `minmax(0, 1fr)` grid tracks, `overflow-wrap: anywhere` on long words, URLs and emails.
 - Every control has a visible `:focus-visible` style and all its states.
 - The hero's headline, one supporting sentence and the primary action are visible without scrolling at 1280x800 and at 390x844.
 - The content column is capped and centred; on wide screens the margins grow, not the line length (under ~75 characters).
@@ -66,6 +66,6 @@ Build with the current platform (container queries, `:has()`, `<dialog>`, `popov
 - The design as code (or the screens and flows asked for), built on the tokens.
 - `DESIGN.md`.
 - A short note: the direction and signature, key pattern choices and why, assumptions, the happy-path count if you designed a flow, and the material you need from the user: each placeholder slot, its size and what belongs there, and the one piece of real material that would improve the page most.
-- Run `ui-ship-check` on what you built if it is available; otherwise check contrast, keyboard use and the 360 px layout yourself.
+- Run `ui-ship-check` on what you built if it is available; otherwise check contrast, keyboard use and the 320 px layout yourself.
 
 When reviewing an existing design, use the same order (job, patterns, direction) and report findings as "problem, who it hurts, fix", most important first, separating usability problems from taste.

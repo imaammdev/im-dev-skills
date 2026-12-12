@@ -23,7 +23,7 @@ EXTENSIONS = {
 SKIP_DIRS = {
     ".git", "node_modules", "dist", "build", ".next", ".nuxt", ".output", "out",
     "coverage", "vendor", ".venv", "venv", "__pycache__", ".svelte-kit", ".astro",
-    ".cache", ".turbo",
+    ".cache", ".turbo", ".worktrees", ".claude", "site-packages",
 }
 SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb"}
 
@@ -130,6 +130,7 @@ def scan(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+")
+    ap.add_argument("--max", type=int, default=100, help="lines to print (default 100; 0 = all)")
     ap.add_argument("--json", action="store_true", help="print JSON instead of text")
     args = ap.parse_args()
 
@@ -148,14 +149,22 @@ def main():
     if not hits:
         print("No claim-like lines found.")
         return 0
+    counts, files = {}, {}
     for h in hits:
-        print(f"{h['file']}:{h['line']}: [{', '.join(h['kinds'])}] {h['text']}")
-    counts = {}
-    for h in hits:
+        files[h["file"]] = files.get(h["file"], 0) + 1
         for k in h["kinds"]:
             counts[k] = counts.get(k, 0) + 1
-    summary = ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    print(f"\n{len(hits)} lines to check ({summary}). Each needs a source, a [TODO], or removal.")
+    summary = ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1]))
+    print(f"{len(hits)} lines to check in {len(files)} files ({summary}). Each needs a source, a [TODO], or removal.")
+    if len(files) > 3:
+        top = sorted(files.items(), key=lambda kv: -kv[1])[:5]
+        print("Most hits: " + ", ".join(f"{f} ({n})" for f, n in top))
+    shown = hits if args.max <= 0 else hits[:args.max]
+    for h in shown:
+        print(f"{h['file']}:{h['line']}: [{', '.join(h['kinds'])}] {h['text']}")
+    rest = len(hits) - len(shown)
+    if rest:
+        print(f"... {rest} more not shown. Narrow the paths, or pass --max 0 for all of them (--json for machine output).")
     return 0
 
 

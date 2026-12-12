@@ -1,6 +1,6 @@
 ---
 name: honest-content
-description: Keep anything made for people to read truthful. No invented numbers, testimonials, customer logos, team members, certifications, awards, press mentions, features, or links to pages that do not exist. Use when building or editing landing pages, marketing or product sites, pricing pages, README files, pitch or sales copy, app screens filled with sample data, or docs, and especially when asked to "make it look real", "fill it in", "add social proof", "add some stats" or "add testimonials". Not for internal test fixtures or seed data that never reaches a reader.
+description: Keep anything made for people to read truthful, with no invented numbers, testimonials, customer logos, team members, certifications, awards, features, contacts or links. Use when building or editing landing pages, marketing or pricing pages, READMEs, pitch copy, docs or app screens with sample data, and especially when asked to "make it look real", "fill it in", "add social proof", "add some stats" or "add testimonials". Not for test fixtures or seed data that never reach a reader.
 ---
 
 # honest-content

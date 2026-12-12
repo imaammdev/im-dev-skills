@@ -23,19 +23,23 @@ DASH = {".sql", ".lua", ".hs", ".elm"}
 MARKUP = {".html", ".htm", ".xml", ".svg", ".vue", ".svelte", ".astro", ".md"}
 SPECIAL = {"Dockerfile": ".dockerfile", "Makefile": ".mk"}
 SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", "out", "coverage", "vendor",
-             ".venv", "venv", "__pycache__", "target", ".svelte-kit"}
+             ".venv", "venv", "__pycache__", "target", ".svelte-kit", ".worktrees", ".claude", "site-packages"}
 
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐✅❌]")
 BANNER = re.compile(r"([=\-*#~_+/\\]|[─-╿▀-▟])\1{5,}")
 NARRATION = re.compile(
     r"^(?:step\s*\d+\s*[:.)-]|first,? (?:we|let'?s)|now,? (?:we|let'?s)|next,? (?:we|let'?s)|then,? we|"
-    r"finally,? we|here,? we|here'?s|let'?s |we (?:now|then|first|need to|will|can now)|"
+    r"finally,? we|here,? we|here'?s|let'?s |we (?:now|then|first|will|can now)|"
     r"this (?:function|method|class|code|block|line|section|component) (?:is used to|will|handles|is responsible for|basically))",
     re.I)
+# Past tense or an explicit marker: "Updated to use X", "Fixed bug where". An imperative description
+# ("Update the device info") is not a changelog note, and neither is "Fixed-size buffer".
 CHANGELOG = re.compile(
-    r"^(?:updated?|changed?|fixed|fix(?:es)?:|added|new:|modified|refactored|removed|renamed|"
-    r"moved|replaced|improved|optimi[sz]ed|now (?:uses|returns|handles|supports)|previously|"
-    r"was (?:changed|updated)|(?:\(|\[)(?:new|updated|fixed|changed)(?:\)|\]))\b", re.I)
+    r"^(?:(?:updated|changed|fixed|added|modified|refactored|removed|renamed|moved|replaced|improved|"
+    r"optimi[sz]ed|previously)(?=[\s:,])|fix(?:es)?:|new:|now (?:uses|returns|handles|supports)\b|"
+    r"was (?:changed|updated)\b|update to (?:use|support)\b|change(?:d)? from\b|"
+    r"replaces the (?:old|previous|original)\b|no longer (?:uses|needed|required)\b|"
+    r"[(\[](?:new|updated|fixed|changed)[)\]])", re.I)
 AI_LEFTOVER = re.compile(
     r"\b(?:as requested|as you (?:asked|requested)|per your request|you can (?:now )?(?:replace|adjust|customi[sz]e|modify) this|"
     r"feel free to|i(?:'ve| have) (?:added|updated|changed)|for (?:better|improved) (?:readability|clarity|maintainability)|"
@@ -97,7 +101,8 @@ def comments(path, text):
             prev_comment = False
             continue
         cont = prev_comment
-        prev_comment = True
+        # The line after a divider starts a new comment, not a continuation of the divider.
+        prev_comment = not (BANNER.search(body) or not re.search(r"[A-Za-z0-9]", body))
         nxt = ""
         before = line.split(body)[0] if body else line
         before = re.sub(r"(#+|//+|/\*+|--+|<!--)\s*$", "", before.rstrip()).strip()
@@ -194,6 +199,7 @@ def iter_files(paths):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+")
+    ap.add_argument("--max", type=int, default=100, help="hits to print (default 100; 0 = all)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     hits, total = [], 0
@@ -211,12 +217,27 @@ def main():
     if args.json:
         print(json.dumps({"comment_lines": total, "hits": hits}, ensure_ascii=False, indent=2))
         return 0
+    if not hits:
+        print(f"No noise found in {total} comment lines.")
+        return 0
+    kinds, files = {}, {}
     for h in hits:
+        files[h["file"]] = files.get(h["file"], 0) + 1
+        for k in h["kinds"]:
+            kinds[k] = kinds.get(k, 0) + 1
+    print(f"{len(hits)} of {total} comment lines flagged in {len(files)} files: "
+          + ", ".join(f"{k} {v}" for k, v in sorted(kinds.items(), key=lambda kv: -kv[1])))
+    if len(files) > 3:
+        top = sorted(files.items(), key=lambda kv: -kv[1])[:5]
+        print("Most hits: " + ", ".join(f"{f} ({n})" for f, n in top))
+    shown = hits if args.max <= 0 else hits[:args.max]
+    for h in shown:
         extra = f"   -> next: {h['next_code']}" if "restates-code" in h["kinds"] else ""
         print(f"{h['file']}:{h['line']}: [{', '.join(h['kinds'])}] {h['comment']}{extra}")
-    print(f"\n{len(hits)} of {total} comment lines flagged." if hits else f"\nNo noise found in {total} comment lines.")
-    if hits:
-        print("Cut, rewrite to say why, or keep. Commented-out code: confirm before deleting.")
+    rest = len(hits) - len(shown)
+    if rest:
+        print(f"... {rest} more not shown. Narrow the paths, or pass --max 0 for all of them (--json for machine output).")
+    print("Candidates, not verdicts: cut, rewrite to say why, or keep. Commented-out code: confirm before deleting.")
     return 0
 
 

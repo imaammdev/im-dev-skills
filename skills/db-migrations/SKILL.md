@@ -1,6 +1,6 @@
 ---
 name: db-migrations
-description: Change a production database schema or its data without downtime, lost data or a deploy you cannot roll back. Covers the expand-and-contract pattern, operations that lock big tables in PostgreSQL and MySQL and their safe versions (indexes concurrently, NOT NULL and foreign keys in two steps, renames and type changes), lock and statement timeouts, backfills in batches, rollbacks, and checking a migration before it runs. Use whenever you write or review a migration (SQL, Django, Rails, Alembic, Prisma, Laravel, Knex, TypeORM, golang-migrate, Flyway), add, rename or drop a column, table, index or constraint, backfill or fix data in bulk, or the user says "migrate", "alter table", "add a column", "ubah skema".
+description: Change a production database schema or its data without downtime, lost data or a deploy you cannot roll back. Use whenever you write or review a migration (SQL, Django, Rails, Alembic, Prisma, Laravel, Knex, TypeORM, Flyway), add, rename or drop a column, table, index or constraint, backfill or fix data in bulk, or the user says "migrate", "alter table", "ubah skema". Covers expand and contract, PostgreSQL and MySQL locks and their safe versions, timeouts, batched backfills and rollbacks.
 ---
 
 # db-migrations
@@ -82,10 +82,11 @@ Write the down migration, or say plainly why it cannot exist ("dropping `legacy_
 ## 7. Check before it runs
 
 ```bash
-python3 <this skill's folder>/scripts/check_migration.py migrations/ --engine postgres
+python3 <this skill's folder>/scripts/check_migration.py migrations/ --since origin/main   # only what this branch adds
+python3 <this skill's folder>/scripts/check_migration.py migrations/0042_add_channel.sql --engine mysql
 ```
 
-It flags the risky operations above in SQL files and in Django, Rails, Alembic, Laravel and Knex migrations, with the safe alternative. It reads text, so it can miss things and cannot know table sizes: a clean report is not proof of safety.
+It flags the risky operations above in SQL files and in Django, Rails, Alembic, Laravel and Knex migrations, with the safe alternative. Check the migrations you are adding, not the whole history: old ones already ran. It reads text, so it can miss things and cannot know table sizes: a clean report is not proof of safety.
 
 Then run the migration up, down and up again against a database with the real schema (and, for anything big, realistic row counts), run the app's tests against the migrated schema, and run the old version's tests too when the old code will run against it.
 

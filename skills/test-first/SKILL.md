@@ -1,6 +1,6 @@
 ---
 name: test-first
-description: Build and fix code test-first, and never claim "done", "fixed" or "passing" without fresh evidence. Covers the red-green-refactor loop, where tests belong (public seams, not internals), what makes a test worth keeping (no tautologies, no testing mocks), proving a regression test fails without the fix, and the evidence to show before any completion claim. Use when implementing a feature or bug fix, adding tests, asked for TDD or "red-green", when tests should exist and do not, and before saying work is complete, committing, or opening a PR, even if the user did not mention tests.
+description: Build and fix code test-first, and never claim "done", "fixed" or "passing" without fresh evidence. Use when implementing a feature or bug fix, adding tests, asked for TDD or "red-green", when tests should exist and do not, and before saying work is complete, committing or opening a PR, even if the user did not mention tests. Covers the red-green-refactor loop, tests at public seams, tests worth keeping, and proving a regression test fails without the fix.
 ---
 
 # test-first

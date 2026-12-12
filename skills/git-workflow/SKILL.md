@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Use git and GitHub the way a careful senior engineer does. Covers reading a repo's conventions first, branch naming, atomic commits with clear messages (Conventional Commits when the repo uses them), staging deliberately, pull requests with evidence, review, merging, syncing and conflicts, undoing mistakes safely, tags and releases, and the gh CLI. Commit messages and PRs read as the author's own work, with no AI attribution trailers, footers or session links. Use whenever you commit, branch, push, open or update a PR, write a commit message or PR description, resolve conflicts, rebase, tag a release, or the user asks how to use git or GitHub, even for "just commit this".
+description: Use git and GitHub the way a careful senior engineer does. Use whenever you commit, branch, push, open or update a PR, write a commit message or PR description, resolve conflicts, rebase, undo a mistake, tag a release, or the user asks how to use git or gh, even for "just commit this". Covers the repo's conventions first, atomic commits, deliberate staging, PRs with evidence, safe undo, and commits and PRs with no AI attribution trailers, footers or session links.
 ---
 
 # git-workflow

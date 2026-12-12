@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: Find and fix the root cause of a bug instead of patching the symptom. Builds a fast pass/fail loop that shows the bug, shrinks the repro, ranks falsifiable hypotheses, tests them one variable at a time, and locks the fix in with a regression test that was seen to fail. Use whenever something is broken, throws, fails a test, fails the build, works on one machine but not another, is flaky, got slower, or "used to work", including requests like "debug this", "why is this failing", "fix this error", "it's not working", "kenapa error", or a pasted stack trace, even if the user only asks for a quick fix.
+description: Find and fix the root cause of a bug instead of patching the symptom. Use whenever something is broken, throws, fails a test or the build, is flaky, got slower, works on one machine but not another, or "used to work", including "debug this", "why is this failing", "kenapa error" or a pasted stack trace, even if the user only asks for a quick fix. Builds a pass/fail loop that shows the bug, shrinks the repro, tests ranked hypotheses one at a time and locks the fix in with a regression test.
 ---
 
 # debugging

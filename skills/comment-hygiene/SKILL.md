@@ -1,6 +1,6 @@
 ---
 name: comment-hygiene
-description: Clean up code comments without touching the code. Remove decorative banners, emoji, comments that repeat the code, step-by-step narration ("Now we loop over..."), changelog notes ("Updated to use X"), and AI leftovers, and keep or sharpen the comments that explain why, warn, cite a source, or document an API. Use when asked to clean up, tidy, de-AI, or review comments, before committing or opening a PR for AI-written code, and when writing new comments in any language (Python, JS/TS, Go, Rust, Java, C#, PHP, shell, SQL, CSS, HTML). Includes a scanner and a guard that proves only comments changed.
+description: Clean up code comments without touching the code. Use when asked to clean up, tidy, de-AI or review comments, before committing or opening a PR for AI-written code, and when writing new comments in any language. Removes banners, emoji, comments that repeat the code, step-by-step narration, changelog notes and AI leftovers, keeps the ones that explain why, and proves with a guard script that only comments changed.
 ---
 
 # comment-hygiene

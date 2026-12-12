@@ -1,6 +1,6 @@
 ---
 name: performance
-description: Make slow code, queries, endpoints and pages faster with measurements instead of guesses. Sets a target, takes a baseline on realistic data, finds where the time goes with a profiler or EXPLAIN, fixes the biggest cause first (N+1 queries, missing indexes, quadratic loops, unbounded results, serial I/O, heavy pages), changes one thing at a time, and reports before and after numbers from the same command. Use when something is slow, times out, got slower, uses too much memory or CPU, a page loads slowly on phones, or the user says "optimize", "speed up", "make it faster", "lemot", "lambat", or asks to add caching, even if they already named the fix they want.
+description: Make slow code, queries, endpoints and pages faster with measurements instead of guesses. Use when something is slow, times out, got slower, uses too much memory or CPU, a page loads slowly on phones, or the user says "optimize", "speed up", "lemot", "lambat" or asks to add caching, even if they already named the fix. Sets a target, takes a baseline, profiles, fixes the biggest cause first (N+1 queries, missing indexes, quadratic loops) and reports before and after from the same command.
 ---
 
 # performance

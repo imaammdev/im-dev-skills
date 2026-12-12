@@ -1,6 +1,6 @@
 ---
 name: codebase-onboarding
-description: Get productive in an unfamiliar repository fast, and leave notes so the next person (or session) is faster. Maps the stack, the real build, test and run commands (from CI and manifests, not a stale README), entry points, conventions and the files that change most; runs the tests once for a baseline; avoids destructive scripts; learns the house style from neighbouring code; and writes down only what was verified. Use when starting work in a repo you have not seen, when asked "how does this project work", "how do I run this", "where is X handled", "explain this codebase", "baru join tim ini", when taking over someone's project, or before a first change in unfamiliar code.
+description: Get productive in an unfamiliar repository fast and leave verified notes. Use when starting work in a repo you have not seen, taking over a project, before a first change in unfamiliar code, or asked "how does this project work", "how do I run this", "where is X handled", "baru join tim ini". Finds the real build, test and run commands from CI and manifests instead of a stale README, takes a test baseline, avoids destructive scripts and follows the house style.
 ---
 
 # codebase-onboarding

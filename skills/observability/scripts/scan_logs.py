@@ -22,7 +22,7 @@ import sys
 
 EXT = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".php", ".rb", ".java", ".kt"}
 SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build", "target",
-             "coverage", ".next", "migrations"}
+             "coverage", ".next", "migrations", ".worktrees", ".claude", "site-packages"}
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]+$|_test\.(go|py)$|\.(test|spec)\.[jt]sx?$|"
                        r"Test\.(java|kt|php)$|_spec\.rb$")
 LOG_CALL = re.compile(
@@ -203,6 +203,7 @@ def main():
     ap.add_argument("--include-tests", action="store_true")
     ap.add_argument("--no-prints", action="store_true", help="do not report print/console.log")
     ap.add_argument("--min", choices=["low", "medium", "high"], default="low")
+    ap.add_argument("--max", type=int, default=60, help="findings to print, most severe first (default 60; 0 = all)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     order = {"high": 0, "medium": 1, "low": 2}
@@ -228,10 +229,20 @@ def main():
     if a.json:
         print(json.dumps(results, indent=2))
     else:
+        counts = {sev: sum(1 for r in results if r["severity"] == sev) for sev in order}
+        print(f"{len(files)} files: {counts['high']} high, {counts['medium']} medium, {counts['low']} low")
+        codes = {}
         for r in results:
+            codes[r["code"]] = codes.get(r["code"], 0) + 1
+        if results:
+            print("By kind: " + ", ".join(f"{k} {v}" for k, v in sorted(codes.items(), key=lambda kv: -kv[1])) + "\n")
+        shown = results if a.max <= 0 else results[:a.max]
+        for r in shown:
             print(f"{r['path']}:{r['line']}  {r['severity'].upper():<6} {r['code']}\n    {r['message']}\n    {r['snippet']}")
-        counts = {s: sum(1 for r in results if r["severity"] == s) for s in order}
-        print(f"\n{len(files)} files: {counts['high']} high, {counts['medium']} medium, {counts['low']} low")
+        rest = len(results) - len(shown)
+        if rest:
+            print(f"\n... {rest} more not shown (the least severe). Narrow the paths, raise --min, "
+                  "or pass --max 0 for all of them (--json for machine output).")
     sys.exit(1 if any(r["severity"] == "high" for r in results) else 0)
 
 

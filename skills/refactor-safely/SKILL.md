@@ -1,6 +1,6 @@
 ---
 name: refactor-safely
-description: Restructure code without changing what it does, and prove it. Pins current behaviour first (existing tests, characterization tests, or golden-output snapshots of a command), moves in small steps that keep tests green, never mixes behaviour changes into a refactor, watches for the names and outputs other systems depend on (API fields, CSV headers, events, exceptions), reports bugs found along the way instead of silently fixing them, and finishes with a diff that reads as pure moves. Use when asked to refactor, clean up, restructure, simplify, split a big function or file, rename things, remove duplication, "make this readable", "rapikan kode", or prepare messy code for a feature, and when a large rewrite is proposed.
+description: Restructure code without changing what it does, and prove it. Use when asked to refactor, clean up, restructure, simplify, split a big function or file, rename things, remove duplication, "make this readable", "rapikan kode", prepare messy code for a feature, or when a large rewrite is proposed. Pins behaviour first with tests or golden output, moves in small green steps, keeps the names other systems depend on, and reports bugs found instead of silently fixing them.
 ---
 
 # refactor-safely

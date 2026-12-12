@@ -177,6 +177,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("range", nargs="?", help="anything git diff accepts (default: uncommitted changes)")
     ap.add_argument("--patch", help="read a unified diff from this file ('-' for stdin) instead of running git")
+    ap.add_argument("--max", type=int, default=40, help="files to list, riskiest first (default 40; 0 = all)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
@@ -208,11 +209,15 @@ def main():
     print(f"{len(rows)} files, {total} changed lines (excluding lockfiles and generated), "
           f"tests changed: {'yes' if tests_changed else 'no'}\n")
     width = min(60, max(len(r["path"]) for r in rows))
-    for r in rows:
+    shown = rows if a.max <= 0 else rows[:a.max]
+    for r in shown:
         print(f"{r['score']:>3}  {r['path']:<{width}}  +{r['added']}/-{r['deleted']}  {r['kind']}"
               + (f" ({r['status']})" if r["status"] != "modified" else ""))
         if r["reasons"]:
             print(" " * 5 + "; ".join(r["reasons"]))
+    if len(rows) > len(shown):
+        rest = rows[len(shown):]
+        print(f"... {len(rest)} more files, all scoring {rest[0]['score']} or less (--max 0 to list them)")
     for n in notes:
         print("\nNOTE: " + n)
 

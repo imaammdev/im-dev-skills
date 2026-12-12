@@ -1,6 +1,6 @@
 ---
 name: plain-copy
-description: Write and edit text for people so it reads like a person wrote it, in English or Bahasa Indonesia. Use for landing-page and product copy, UI text, emails, announcements, launch posts, PR descriptions, replies, README intros, docs, blog posts and bios, whenever you write new copy or are asked to edit, tighten, humanize, "de-AI", proofread for tone, or review text that "sounds like ChatGPT" or "kerasa kayak AI". Covers why machine text sounds the way it does, the tells ranked by strength, how to rewrite without losing facts or voice, and a scanner that finds them.
+description: Write and edit text so it reads like a person wrote it, in English or Bahasa Indonesia. Use for landing-page and product copy, UI text, emails, announcements, PR descriptions, replies, README intros, docs, blog posts and bios, whenever you write new copy or are asked to edit, tighten, humanize, "de-AI" or review text that "sounds like ChatGPT" or "kerasa kayak AI". Covers the tells ranked by strength, rewriting without losing facts or voice, and a scanner that finds them.
 ---
 
 # plain-copy

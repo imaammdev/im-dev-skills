@@ -20,7 +20,7 @@ cards inside cards, blurred decorative blobs, glass behind text). These are prom
 choice, not failures.
 
 Usage:
-    check_page.py URL_OR_FILE [--widths 375,768,1280] [--click] [--max-clicks 30] [--no-js] [--look]
+    check_page.py URL_OR_FILE [--widths 320,375,768,1280] [--click] [--max-clicks 30] [--no-js] [--look]
                   [--shots DIR] [--json] [--theme light|dark|both]
                   [--serve "npm run dev" --port 5173]
 
@@ -41,10 +41,8 @@ from urllib.parse import unquote, urlparse
 
 try:
     from playwright.sync_api import sync_playwright
-except ImportError:
-    print("Playwright is not installed. Run: pip install playwright && python -m playwright install chromium",
-          file=sys.stderr)
-    sys.exit(3)
+except ImportError:      # reported in main(), after the arguments are parsed, so --help works without it
+    sync_playwright = None
 
 AUDIT_JS = r"""
 () => {
@@ -504,7 +502,7 @@ def no_js_check(browser, url, width):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("target")
-    ap.add_argument("--widths", default="375,768,1280")
+    ap.add_argument("--widths", default="320,375,768,1280")
     ap.add_argument("--theme", choices=["light", "dark", "both"], default="light")
     ap.add_argument("--click", action="store_true", help="click each button-like control and report dead ones")
     ap.add_argument("--max-clicks", type=int, default=30)
@@ -534,6 +532,10 @@ def run(args):
     schemes = ["light", "dark"] if args.theme == "both" else [args.theme]
     report = {"url": url, "runs": [], "clicks": None, "brokenLinks": [], "linkNotes": [], "noJs": None, "look": None}
 
+    if sync_playwright is None:
+        print("Playwright is not installed. Run: pip install playwright && python -m playwright install chromium",
+              file=sys.stderr)
+        sys.exit(3)
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for scheme in schemes:

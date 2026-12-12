@@ -1,6 +1,6 @@
 ---
 name: observability
-description: Make a service explain itself when something goes wrong, without leaking personal data. Structured logs with stable event names, levels that mean something, correlation IDs carried across requests, jobs and webhooks, errors logged once with context, metrics for rate, errors and duration with safe labels, traces around external calls, alerts on what users feel, and health checks; nothing secret or personal (passwords, tokens, OTPs, NIK, full phone numbers, emails) in logs, per UU PDP and GDPR. Use when adding or reviewing logging, metrics, tracing or alerts, when "we can't tell why X happened", debugging production, instrumenting payments, webhooks or background jobs, auditing logs for personal data, or the user says "add logging", "observability", "monitoring", "log yang rapi".
+description: Make a service explain itself when something goes wrong, without leaking personal data. Use when adding or reviewing logging, metrics, tracing, alerts or health checks, when "we can't tell why X happened", instrumenting payments, webhooks or background jobs, auditing logs for personal data (UU PDP, GDPR), or the user says "add logging", "monitoring", "log yang rapi". Covers structured events, correlation IDs, errors logged once, safe metric labels, and no secrets, OTPs, NIK, phone numbers or emails in logs.
 ---
 
 # observability

@@ -26,7 +26,7 @@ except ImportError:  # Python < 3.11
 
 SKIP_DIRS = {".git", "node_modules", "vendor", ".venv", "venv", "env", "__pycache__", "dist", "build", ".next",
              ".nuxt", "target", "coverage", ".mypy_cache", ".pytest_cache", ".tox", ".idea", ".vscode", "out",
-             ".turbo", ".svelte-kit", "storage", ".gradle"}
+             ".turbo", ".svelte-kit", "storage", ".gradle", ".worktrees", "site-packages"}
 LANG = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
         ".ts": "TypeScript", ".tsx": "TypeScript", ".go": "Go", ".rs": "Rust", ".rb": "Ruby", ".php": "PHP",
         ".java": "Java", ".kt": "Kotlin", ".cs": "C#", ".swift": "Swift", ".dart": "Dart", ".ex": "Elixir",

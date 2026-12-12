@@ -1,6 +1,6 @@
 ---
 name: dependency-upgrade
-description: Upgrade dependencies without surprise breakage. Inventories what is outdated and vulnerable, upgrades security fixes first, then patches and minors in small batches, then each major on its own after reading every changelog between the current and target version; uses the package manager (never hand-edited lockfiles), fixes call sites and deprecations, catches silently changed defaults with tests, and checks new packages for supply-chain risk. Use when asked to update, upgrade or bump packages, fix `npm audit` / `pip-audit` / Dependabot or Renovate alerts, move to a new framework or runtime version, replace a deprecated or end-of-life library, add a new dependency, or "update semua library".
+description: Upgrade dependencies without surprise breakage. Use when asked to update, upgrade or bump packages, fix npm audit, pip-audit, Dependabot or Renovate alerts, move to a new framework or runtime version, replace a deprecated library, add a new dependency, or "update semua library". Takes inventory, does security fixes first, then patches and minors, then each major alone after reading every changelog in between, and catches silently changed defaults.
 ---
 
 # dependency-upgrade
