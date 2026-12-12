@@ -24,6 +24,8 @@ Then run the security audit for the ecosystem (`npm audit`, `pip-audit`, `govuln
 2. **Patch and minor** updates, in small batches (related packages together: a framework and its plugins, a library and its types).
 3. **Each major on its own**, or a tightly coupled group (React and React DOM; a framework and its official adapters).
 
+In a project that has not shipped, bigger batches are fine (all patches and minors in one commit). Majors still go one at a time, because that is what makes a breakage traceable.
+
 Ask before majors of a framework, ORM, or runtime; those are projects, not chores. If the user asked for "everything", do patches and minors, then present the majors with what each one changes, and do them one by one.
 
 ## 3. Before each upgrade

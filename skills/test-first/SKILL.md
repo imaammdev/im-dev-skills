@@ -7,7 +7,7 @@ description: Build and fix code test-first, and never claim "done", "fixed" or "
 
 Two habits cause most "it's done" that is not done: tests written after the code (so they check what the code does, not what it should do) and success claimed from memory ("that should pass now"). This skill replaces both: the test comes first and is seen to fail, and every claim about the state of the work comes with the command that proves it.
 
-Use judgment on scale. A one-line config change or a throwaway prototype does not need the loop; say so and skip it. Anything with logic, a bug fix, or behaviour someone depends on does.
+Use judgment on scale. A one-line config change or a throwaway prototype does not need the loop; say so and skip it. Anything with logic, a bug fix, or behaviour someone depends on does. Design-stage work (a spec, a mockup, copy, a schema nothing runs yet) has no behaviour to test: skip sections 1 to 4, and section 5 still covers whatever you claim about it.
 
 ## 1. Decide what to test, and where
 

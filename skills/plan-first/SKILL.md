@@ -51,8 +51,11 @@ Small to medium work: the spec and plan fit in one message. Large work: save the
 - Each task is the smallest unit with its own test and a result a reviewer could accept or reject on its own. For each: the files, the behaviour, and **how to verify it** (the test or command, and what passing looks like).
 - Order tasks so something works end to end early (a thin slice through all layers), then widen.
 - Name the interfaces between tasks (function signatures, endpoints, data shapes) so each task can be built and checked separately.
+- Plan for the stage the project is in. A prototype's plan has no deployment, monitoring, zero-downtime migration or scaling tasks unless a success criterion needs them; list them under out of scope so they are remembered, not built.
 
 For large work, stop after writing the spec and plan and ask for approval. For medium work, show them and continue unless the user wants to review first.
+
+**In Claude Code plan mode** (`/plan`), nothing can be edited until the user approves the plan. Put the spec and the task list in the plan you present for approval, and write `SPEC.md` and `PLAN.md` only after it is approved, if the work is large enough to need them.
 
 ## 5. Build to the plan
 

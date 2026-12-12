@@ -19,8 +19,8 @@ Nineteen small, standalone skills for AI coding agents. Each one loads only when
 
 | Skill | Use it for | Tools inside |
 |---|---|---|
-| [`codebase-onboarding`](skills/codebase-onboarding/SKILL.md) | Getting productive in an unfamiliar repo: real commands from CI and manifests rather than a stale README, a test baseline, no destructive scripts, house style learned from neighbouring code, notes with only verified commands | `map_repo.py`: stack, declared and CI commands, tests, entry points, env vars, most-changed files, destructive-looking scripts, stale README commands |
-| [`code-review`](skills/code-review/SKILL.md) | Reviewing a diff, branch or PR: intent first, riskiest files first, every finding proved with a concrete scenario, ranked by severity, few nits; also a self-review before opening a PR | `diff_risk.py`: ranks changed files by risk (money, auth, migrations, config, risky calls, removed checks, leftovers, untested source) |
+| [`codebase-onboarding`](skills/codebase-onboarding/SKILL.md) | Getting productive in an unfamiliar repo: real commands from CI and manifests rather than a stale README, a test baseline, no destructive scripts, house style learned from neighbouring code, notes with only verified commands | `map_repo.py`: stack, the project's stage with its evidence, declared and CI commands, tests, entry points, env vars, most-changed files, destructive-looking scripts, stale README commands |
+| [`diff-review`](skills/diff-review/SKILL.md) | Reviewing a diff, branch or PR: intent first, riskiest files first, every finding proved with a concrete scenario, ranked by severity, few nits; also a self-review before opening a PR | `diff_risk.py`: ranks changed files by risk (money, auth, migrations, config, risky calls, removed checks, leftovers, untested source) |
 | [`refactor-safely`](skills/refactor-safely/SKILL.md) | Restructuring without changing behaviour: pin it first with characterization tests or golden output, small green steps, external names kept, bugs found reported instead of silently fixed | `golden.py`: records a command's output over many inputs and proves nothing changed |
 | [`dependency-upgrade`](skills/dependency-upgrade/SKILL.md) | Upgrades without surprise breakage: inventory and audit, security fixes first, majors alone after reading every changelog in between, changed defaults kept or adopted on purpose | `outdated.py`: outdated direct dependencies across npm, pnpm, pip, Go, Composer and Bundler, grouped into major, minor and patch |
 
@@ -41,7 +41,31 @@ Nineteen small, standalone skills for AI coding agents. Each one loads only when
 | [`honest-content`](skills/honest-content/SKILL.md) | Keeping pages, READMEs and copy free of invented stats, testimonials, badges, features, contacts and links | `find_claims.py` (English and Indonesian) |
 | [`plain-copy`](skills/plain-copy/SKILL.md) | Writing and editing text so it does not read as machine-written, in English and Bahasa Indonesia | `scan_copy.py` |
 
-They work alone or together: `codebase-onboarding` gets you oriented, `plan-first` decides what to build, `test-first` and `debugging` keep it correct, `refactor-safely` reshapes it without changing it, `api-design` and `db-migrations` keep contracts and data safe through change, `security-audit` keeps it safe, `code-review` catches what slipped through, `git-workflow` lands it cleanly, `parallel-work` lets several features and agents move at once without colliding, `performance` and `observability` keep it fast and explainable in production, `dependency-upgrade` keeps it current, `ux-ui-design` shapes it, `ui-ship-check` verifies it, and `honest-content` and `plain-copy` keep the words true and human.
+They work alone or together: `codebase-onboarding` gets you oriented, `plan-first` decides what to build, `test-first` and `debugging` keep it correct, `refactor-safely` reshapes it without changing it, `api-design` and `db-migrations` keep contracts and data safe through change, `security-audit` keeps it safe, `diff-review` catches what slipped through, `git-workflow` lands it cleanly, `parallel-work` lets several features and agents move at once without colliding, `performance` and `observability` keep it fast and explainable in production, `dependency-upgrade` keeps it current, `ux-ui-design` shapes it, `ui-ship-check` verifies it, and `honest-content` and `plain-copy` keep the words true and human.
+
+## Which skills fit which stage
+
+Most of the weight in these skills protects real users and real data. A project that has neither does not need it yet, so each skill sizes itself to the stage and says what it skipped. `map_repo.py` (in `codebase-onboarding`) guesses the stage from deploy config, release tags and history; the agent confirms it with you when a decision depends on it.
+
+| Skill | Design (no code yet) | In development (code, no real users or data) | Live (real users or data) |
+|---|---|---|---|
+| `plan-first` | Yes | Yes; the plan leaves out deployment, monitoring and scaling tasks | Yes |
+| `ux-ui-design` | Yes; stops at `DESIGN.md` and the flows | Yes | New screens follow the existing system |
+| `api-design` | The contract | Everything but versioning: reshape freely | Everything; breaking changes go the additive way |
+| `honest-content`, `plain-copy` | Yes, for any text a reader will see | Yes | Yes |
+| `git-workflow` | When committing | Yes | Yes |
+| `test-first` | No: nothing to test | Logic and bug fixes; not throwaway spikes | Yes |
+| `ui-ship-check` | Mockups: contrast and the 320px layout only | Yes | Yes |
+| `security-audit` | Trust boundaries on paper, added to the spec | Secure defaults while building, a secrets scan; full audit before launch | Yes |
+| `debugging`, `comment-hygiene` | No | Yes | Yes |
+| `diff-review` | No | Correctness and security; no findings about locks or metrics | Everything |
+| `refactor-safely` | No | Light: existing tests or one golden run | Everything |
+| `codebase-onboarding` | No: nothing to onboard to | When the repo is new to you | When the repo is new to you |
+| `db-migrations` | No | Plain one-step migrations | Everything |
+| `performance` | Set the target; avoid designs that are costly to undo | Only with data at realistic size | Everything |
+| `observability` | No | Event names, a correlation ID, nothing personal in logs | Everything, with metrics and alerts |
+| `dependency-upgrade` | No | Bigger batches are fine | Everything |
+| `parallel-work` | Not for the build: research and specs in parallel, one thin slice first | Once a base builds and passes its tests | Yes |
 
 ## Install
 
@@ -58,7 +82,7 @@ They work alone or together: `codebase-onboarding` gets you oriented, `plan-firs
 npx skills add imaammdev/im-dev-skills                     # pick skills and agents interactively
 npx skills add imaammdev/im-dev-skills --list              # see what is in it first
 npx skills add imaammdev/im-dev-skills -g -a claude-code --skill '*' -y   # all skills, every project, Claude Code
-npx skills add imaammdev/im-dev-skills --skill parallel-work --skill code-review   # only some
+npx skills add imaammdev/im-dev-skills --skill parallel-work --skill diff-review   # only some
 npx skills update                                          # later, to get new versions
 ```
 
@@ -70,6 +94,42 @@ Or copy the folders you want from `skills/` into your agent's skills directory (
 
 Zip a skill folder (for example `skills/plain-copy/`) and upload it under Settings > Capabilities > Skills.
 
+## Next to Claude Code's built-in commands
+
+Claude Code ships commands that cover some of the same ground. No skill here shares a name with one. That matters because a skill in `~/.claude/skills/` replaces a built-in command of the same name, which is why the review skill is `diff-review` and not `code-review`; `tools/check_skills.py` checks every name. Installed as a plugin, the skills are namespaced (`/im-dev-skills:diff-review`) and cannot replace anything.
+
+Where the jobs overlap, the skill says how the two fit:
+
+| Skill | Built-in | How they fit |
+|---|---|---|
+| `diff-review` | `/code-review` | The built-in runs the bug-finding pass and sets the output format; the skill adds the intent check, contracts and tests, proof for each finding and a verdict |
+| `security-audit` | `/security-review` | The built-in covers the pending diff; the skill covers a feature, a service or the whole codebase, and secure defaults while building |
+| `refactor-safely` | `/simplify` | The built-in cleans up fresh changes that tests cover; the skill pins behaviour first for anything riskier |
+| `codebase-onboarding` | `/init` | The skill verifies the commands; `/init` writes them to `CLAUDE.md` |
+| `git-workflow` | `/ship`, `/steward` | Only the user starts the built-ins; the skill decides how each commit and PR is written |
+| `parallel-work` | `/batch` | The built-in splits one uniform change across the codebase; the skill handles different features side by side and merging them |
+| `plan-first` | plan mode (`/plan`) | The skill's spec and task list go into the plan the user approves |
+| `ui-ship-check` | `/run`, `/verify` | The built-ins start the app; the skill is what to check in it |
+| `ux-ui-design` | `/design` | The skill decides the job, the patterns and the direction; `/design` draws mockups from them |
+| `debugging` | `/debug` | The skill is for your program; `/debug` is for Claude Code itself |
+
+Upgrading from 0.7.0 or earlier with `npx skills`: the review skill was called `code-review` and took over Claude Code's `/code-review`. Remove it and add the renamed one:
+
+```bash
+npx skills remove code-review -g -y
+npx skills add imaammdev/im-dev-skills -g -a claude-code --skill diff-review -y
+```
+
+### Running a review on a cheaper model
+
+The skills set no model, so each runs on whatever model the session uses, and the same files work in every agent and upload to claude.ai, which rejects frontmatter fields outside the Agent Skills spec. In Claude Code there are three ways to spend less on a routine review:
+
+- **Switch for the job.** `/model sonnet`, ask for the review, then `/model` to switch back.
+- **Pin it in your own copy.** Add `model: sonnet` to the frontmatter of `~/.claude/skills/diff-review/SKILL.md`. It applies to the turn when you type `/diff-review`; when Claude picks the skill up on its own, the session keeps its model. Add `context: fork` as well and the review runs in a subagent on that model. Updating the skill can replace the file, so check the line is still there afterwards.
+- **Use the built-in at a low effort level.** `/code-review low`.
+
+A smaller model reads a diff well and judges it less well, so expect it to miss more and to report more findings that do not hold up. `diff_risk.py` costs nothing to run and shows which case you are in: keep the strongest model for a diff with high-scoring files (money, auth, migrations) and use the cheaper one for the rest.
+
 ## Requirements
 
 - Python 3.9+ for the scripts (standard library only).
@@ -80,6 +140,7 @@ Zip a skill folder (for example `skills/plain-copy/`) and upload it under Settin
 
 - **Small on purpose.** Each SKILL.md is under 150 lines; detail lives in `references/` and is read only when needed. Descriptions, which an agent loads in every session, are under 600 characters and say when to use the skill in the first two sentences.
 - **Scripts are written for an agent to read.** Totals come first, output is capped with a note on what was left out, and a repeated finding is explained once, so a scan of a large repository does not flood the context.
+- **Sized to the stage.** A skill asks the one question that decides how much of it applies (is anything deployed, who calls this API, is anyone on call) and skips the rest, saying so.
 - **No ceremony.** No mode questions, no mandatory report templates, no instructions to override other skills or the user.
 - **Explain, don't shout.** Each rule says why it exists, so the agent can apply it to cases the rule did not foresee.
 - **Evidence over claims.** Every skill ends with what was actually run or checked, and says what was not.

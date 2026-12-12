@@ -6,6 +6,8 @@ Run it before committing a change to any skill; CI runs it too.
 Per skill:
   frontmatter   only name and description, single-line, valid for strict YAML parsers
                 (no ": " or " #" inside a value: one such colon made an installer skip a whole skill)
+  name          not the name or alias of a Claude Code command: a skill installed in ~/.claude/skills
+                replaces the built-in command of the same name
   description   at most 600 characters, and its trigger sentence ("Use ...") starts in the first 250,
                 because agents load every description in every session and drop what does not fit
   SKILL.md      at most 150 lines; every scripts/, references/ and assets/ file it names exists,
@@ -37,6 +39,24 @@ MAX_LINES, MAX_DESC, TRIGGER_BY = 150, 600, 250
 NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
                 "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
                 "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five"]
+# Claude Code's commands, bundled skills and their aliases, from https://code.claude.com/docs/en/commands
+# (read 2026-12-12, Claude Code 2.1.346). A personal or project skill with one of these names replaces the
+# built-in ("Your skill, unless Claude Code reserves the name"), and ship, ship-local and steward never load.
+CLAUDE_CODE_NAMES = set("""
+access add-dir advisor agents allowed-tools android app artifact-capabilities artifact-diagramming artifacts
+auto-mode-setup autocompact autofix-pr background bashes batch bg branch btw bug cd changelog checkpoint
+checkup chrome claude-api claude-approvals claude-in-chrome clear code-review color compact config context
+continue copy cost dataviz debug deep-research design design-login design-sync desktop diff doctor effort
+eval-builder exit export fast feedback fewer-permission-prompts focus fork goal heapdump help hooks ide import
+init insights install-github-app install-slack-app ios keybindings list-agents login logout loop mcp memory
+mobile model motion new output-style passes peers permissions plan plugin plugin-authoring powerup pr-comments
+privacy-settings proactive quit radio rate-limit-options rc recap release-notes reload-plugins reload-skills
+remote-control remote-env rename reset restart resume review rewind routines run run-skill-generator sandbox
+schedule scroll-speed security-review settings setup-bedrock setup-vertex share ship ship-local simplify
+skill-doctor skills slides stats status statusline steward stickers stop subtask tasks team-onboarding teleport
+terminal-setup theme tp tui ultraplan ultrareview undo update update-config upgrade usage usage-credits verify
+vim voice web-setup whiteboard workflow-authoring workflows
+""".split())
 # Python 3.10+ knows its own standard library; on 3.9 the import check is skipped.
 STDLIB = set(getattr(sys, "stdlib_module_names", ()))
 OPTIONAL_IMPORTS = {"playwright", "yaml"}     # optional, documented in the README's requirements
@@ -98,6 +118,8 @@ def check_skill(d, readme, credits):
         bad.append("frontmatter keys are %s, expected name and description" % sorted(fm))
     if fm.get("name") != name:
         bad.append("name %r does not match folder" % fm.get("name"))
+    if name in CLAUDE_CODE_NAMES:
+        bad.append("name is also Claude Code's /%s: installed in ~/.claude/skills it replaces that command" % name)
     desc = fm.get("description", "")
     if len(desc) > MAX_DESC:
         bad.append("description is %d characters (max %d)" % (len(desc), MAX_DESC))

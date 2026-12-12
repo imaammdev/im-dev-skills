@@ -13,6 +13,10 @@ Refactor in service of something: "make the change easy, then make the easy chan
 
 For a large rewrite, prefer an incremental path (section 5) over a big bang, and agree on it with the user first.
 
+Size the safety net to what depends on the code. For code written in this session, or a prototype nothing else calls yet, the existing tests or one golden run are enough, and section 3 has little to find. For code with users, callers in other services or stored data behind it, do every section.
+
+**In Claude Code**, `/simplify` is the built-in cleanup of code that was just changed: it finds reuse and simplification and applies the fixes, without pinning behaviour first. That is fine for fresh changes the tests already cover. For untested code, code other callers depend on, or anything larger than a cleanup, do section 1 first and verify as in section 6, whichever of the two makes the edits.
+
 ## 1. Pin the current behaviour
 
 Before the first edit, have something that fails if behaviour changes:

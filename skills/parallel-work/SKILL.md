@@ -9,6 +9,11 @@ Running three agents at once is only faster if their work fits back together. Th
 
 `scripts/worktrees.py` shows every worktree and branch and how they relate (merged, stacked, behind, conflicting) without changing anything, creates worktrees with their untracked config, and removes merged ones. Run it as `python3 <this skill's folder>/scripts/worktrees.py` from inside the repository; `worktrees.py` below means that.
 
+**Size it to the stage.** Parallel branches need a working base to branch from and merge back into:
+
+- **Design, or a repository with no working base yet**: do not split the build. In a new project every piece is shared (the schema, the layout, auth, the first route), so parallel branches collide on all of it. Parallelise what is independent now: research, a spec per area, design options. Build one thin slice end to end, land it, then start at section 1.
+- **A base that builds and passes its tests**: everything below.
+
 ## 1. Decide what can run in parallel
 
 Read the code each task will touch before splitting (`git grep` the names involved). Two tasks are independent only if they change different files and neither changes something the other relies on.
@@ -21,6 +26,8 @@ Read the code each task will touch before splitting (`git grep` the names involv
 | Both change the same file in small, separate places | Parallel is fine, but expect a conflict; name one owner for that file |
 | Both change the same function or schema | Serialize, or make it one task |
 | Each task adds a migration | Assign numbers up front, or let one branch own migrations |
+
+**In Claude Code**, `/batch` is the built-in for one large uniform change (a rename, an API migration across the codebase): it splits the change into units and runs each in its own worktree agent. Use this skill when the tasks are different features or fixes, and for what `/batch` leaves to you: each worktree's env, port and database (section 2), conflicts git cannot see (section 4) and the merge order (section 5).
 
 Write the split down (copy `assets/PARALLEL.template.md`) for anything over two tasks. For each task: branch, worktree, the files it owns, the files it must not touch, what it depends on, and how to know it is done. For agents, this is their brief. Two to four streams is usually the most a person can review; more just builds a merge queue.
 

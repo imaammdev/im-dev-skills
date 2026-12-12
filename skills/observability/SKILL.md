@@ -9,6 +9,12 @@ When production breaks, the people on call ask the same questions: is it broken,
 
 Match the project first: use the logger, metrics library and tracing setup it already has, in the style it already uses. Introducing a new stack is a decision for the user.
 
+**Size it to the stage.** What decides is whether anyone operates the service yet:
+
+- **Design, no code**: nothing to instrument. At most, note in the spec which flows will need tracing later (payments, webhooks, jobs).
+- **Prototype or pre-launch, nobody on call**: sections 2 to 4 in the code you are writing anyway (event names, a correlation ID, nothing personal), because they are cheap now and costly to retrofit. Leave metrics, traces and alerts (sections 5 to 7) until there is something to watch, unless asked.
+- **Live**: all of it.
+
 ## 1. Start from the questions
 
 For the code you are instrumenting, write down what someone will need to know when it misbehaves ("why is this order still pending?", "which provider is failing?", "how many webhooks were rejected today?"). Instrument to answer those; skip the rest.

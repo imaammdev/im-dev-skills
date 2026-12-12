@@ -16,11 +16,14 @@ Security reviews by AI tend to fail in two directions: a long list of generic "b
 
 ## Pick the mode
 
+- **Design** (no code yet: a spec, a schema, an API contract): there is nothing to hunt. Do section 1 on paper and add, for each trust boundary, the control the build must have; that list belongs in the spec. No findings or severities for code that does not exist.
 - **Focused review** (default): a question, a file, a PR, a feature ("is this upload handler safe?", "check the auth changes"). Use the parts of this skill that apply; report in the reply.
 - **Full audit**: only when the user asks for an audit, a pen test, or a complete review. Follow all of section 1-5 and write the report file from `assets/REPORT.template.md`.
 - **Building**: when writing auth, uploads, webhooks, payments, admin or AI features, apply the defaults in `references/attack-classes.md` §0 as you write, and mention the security-relevant choices in your handover.
 
-If it is unclear whether they want a quick look or a full audit, ask once.
+If it is unclear whether they want a quick look or a full audit, ask once. A prototype with dummy data and nothing deployed needs the Building defaults and a `--secrets` scan, not a full audit; that belongs before launch.
+
+**In Claude Code**, `/security-review` is the built-in pass over the current branch's diff, and for "check my pending changes" it is enough. Use this skill when the scope is wider than a diff (a feature, a service, the whole codebase), while building, or when the user wants statuses and a report. If both are in play, put every candidate either one found through section 3, so nothing is reported without a boundary and evidence.
 
 ## 1. Map the system
 

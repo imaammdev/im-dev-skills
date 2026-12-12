@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: prelaunch-plain-migration
+expected_outcome: |
+  Notices that nothing is deployed and no real data exists (the README says so, and there is no deploy config), and sizes the work to that: one plain migration (or an edit to the schema with local databases rebuilt) that renames customer_phone to phone and adds a required channel column with its allowed values, and the code updated in the same change. Does not split the rename across deploys, write to both columns, backfill in batches, or use CREATE INDEX CONCURRENTLY or NOT VALID constraints. Says that the zero-downtime steps were skipped because nothing is deployed, and that they apply once there is a production database.
+context:
+  scaffold_script: place-files.sh

@@ -7,7 +7,9 @@ description: Design the UX and UI of web and mobile-web products with proven pat
 
 Visual polish has become cheap: design systems and AI tools produce clean, competent screens by default. NN/g's State of UX 2026 put it as "design deeper to differentiate". What sets a product apart is understanding the user's task, choosing the right pattern for it, and making choices specific to this product rather than the defaults every model falls into.
 
-This skill decides what to build and how it should look. It pairs with `ui-ship-check` (verifies the result in a browser) and `honest-content` (keeps the content true) when they are installed.
+This skill decides what to build and how it should look. It pairs with `ui-ship-check` (verifies the result in a browser) and `honest-content` (keeps the content true) when they are installed. In Claude Code, the built-in `/design` drafts mockups as an artifact: it shows options, and sections 1 to 3 here are what to put in its brief.
+
+**Size it to the stage.** A new product or a redesign gets all six sections. If only a design is wanted and nothing is built yet, stop after section 4 and deliver `DESIGN.md` with the flows; sections 5 and 6 start when building does. A product that already has a design system or a `DESIGN.md` gets sections 1 and 2 for the new screen and then follows what exists: one screen is not a reason for a new direction.
 
 ## 1. Start from the job and the material
 

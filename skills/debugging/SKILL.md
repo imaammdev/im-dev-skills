@@ -11,6 +11,8 @@ Most wasted debugging time comes from the same move: reading the code, forming a
 
 A typo in the line the stack trace points at, a missing import, a wrong path in the error message: fix it, run the thing that failed, and show it passing. Use the full process when the first obvious fix did not work, the cause is not in the error, the bug is intermittent, or the code is unfamiliar.
 
+This skill is for the user's program. When Claude Code itself misbehaves (a tool, a hook, an MCP server), that is its built-in `/debug` and `/doctor`.
+
 ## 1. Stop the line and keep the evidence
 
 Stop adding features or "while I'm here" changes. Save what you have: the exact error and stack trace, the command that failed, the input, the commit (`git rev-parse HEAD`, `git status`), versions and environment. Read the whole error, including the first one in the log rather than the last; later errors are often consequences.

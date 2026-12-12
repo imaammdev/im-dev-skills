@@ -7,6 +7,11 @@ description: Design and change HTTP/JSON APIs that clients can rely on for years
 
 An API is a promise to code you do not control: a mobile app version that will not update for a year, a partner's integration, a script someone wrote once. Every field name, status code and error shape that clients can observe becomes something they depend on (Hyrum's law), so the cheap moment to get it right is before the first client ships. Agents tend to add endpoints one at a time, each with its own naming, error shape and pagination, and to "clean up" a field name without noticing it breaks every installed app.
 
+**Size it to the stage.** What decides is who already calls the API (section 1 finds out):
+
+- **Nobody yet** (a contract being designed, or a pre-launch app whose only client lives in the same repository): sections 2 to 9 are the work, and this is the cheap moment for them. Section 10 does not apply: rename and reshape freely and change the client in the same commit, with no versions and no deprecation period.
+- **Clients you cannot update at will** (installed mobile versions, partners, public users): everything, and section 10 on every change.
+
 ## 1. Read the API that exists
 
 Before designing anything, find out what the project already does and match it:

@@ -1,6 +1,6 @@
 ---
 name: codebase-onboarding
-description: Get productive in an unfamiliar repository fast and leave verified notes. Use when starting work in a repo you have not seen, taking over a project, before a first change in unfamiliar code, or asked "how does this project work", "how do I run this", "where is X handled", "baru join tim ini". Finds the real build, test and run commands from CI and manifests instead of a stale README, takes a test baseline, avoids destructive scripts and follows the house style.
+description: Get productive in an unfamiliar repository fast and leave verified notes. Use when starting work in a repo you have not seen, taking over a project, before a first change in unfamiliar code, or asked "how does this project work", "how do I run this", "where is X handled", "baru join tim ini". Skip it for a new or nearly empty project. Finds the real build, test and run commands from CI and manifests instead of a stale README, takes a test baseline, avoids destructive scripts and follows the house style.
 ---
 
 # codebase-onboarding
@@ -13,7 +13,7 @@ The first hour in a new codebase decides how the rest goes. Agents tend to skip 
 python3 <this skill's folder>/scripts/map_repo.py .
 ```
 
-It reports, from the files themselves: languages, package managers and lockfiles, commands declared in manifests (`package.json` scripts, `Makefile` and `justfile` targets, `pyproject.toml`, `composer.json`, Docker Compose services, `Procfile`), what CI actually runs, test folders and framework, likely entry points, docs and agent instructions (`README`, `CONTRIBUTING`, `AGENTS.md`, `CLAUDE.md`, ADRs), environment variable names from `.env.example`, the files changed most in recent history, and scripts that look destructive. It does not run anything.
+It reports, from the files themselves: languages, a guess at the stage (design, in development, released or deployed) with its evidence, package managers and lockfiles, commands declared in manifests (`package.json` scripts, `Makefile` and `justfile` targets, `pyproject.toml`, `composer.json`, Docker Compose services, `Procfile`), what CI actually runs, test folders and framework, likely entry points, docs and agent instructions (`README`, `CONTRIBUTING`, `AGENTS.md`, `CLAUDE.md`, ADRs), environment variable names from `.env.example`, the files changed most in recent history, and scripts that look destructive. It does not run anything.
 
 ## 2. Read in order of trust
 
@@ -56,8 +56,12 @@ Give the user a short map in the reply. If they want it kept (or the repo alread
 
 Keep it short; a long onboarding document goes stale faster. Do not invent: an unverified command in the notes is worse than none.
 
+**In Claude Code**, `/init` writes a `CLAUDE.md` for the project. The two fit together: do sections 1 to 3 first, then let `/init` write the file or write it yourself, and keep only the commands you ran. An existing `CLAUDE.md` or `AGENTS.md` is a claim to verify, like the README.
+
 ## Special cases
 
+- **New or nearly empty repository** (`map_repo.py` reports the design stage, or a scaffold of a few files): there is nothing to onboard to. Skip the baseline and the house style; read what is there, and let the spec or the user set the conventions.
+- **Not released yet**: note it in the map. Zero-downtime migrations, API versioning and alerting protect real users and data, and a project with neither does not need them yet. The stage is a guess from files, so confirm it with the user when a decision depends on it.
 - **Monorepo**: map the workspace layout first (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`, Go workspaces, `packages/*`), then onboard only the packages the task touches.
 - **No tests**: say so; before changing behaviour, add a characterization test (see the `refactor-safely` skill).
 - **Legacy or huge**: use the most-changed files and the entry points to decide what to read; ignore the rest until a task leads there.

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Map an unfamiliar repository from its files, without running any of its code.
 
-Reports: languages; package managers, lockfiles and pinned runtimes; commands declared in manifests
+Reports: languages; the stage the project looks to be in (design, in development, released or deployed)
+with the evidence; package managers, lockfiles and pinned runtimes; commands declared in manifests
 (package.json, Makefile, justfile, pyproject, composer, deno, Compose services, Procfile); what CI
 runs; tests and the likely framework; entry points; docs and agent instructions; env var names from
 .env.example; the most-changed files in the last 6 months; scripts that look destructive; and README
@@ -151,6 +152,52 @@ def churn(root, files):
     c = Counter(f for f in p.stdout.splitlines() if f in existing and not any(f.endswith(k) for k in LOCKS))
     top = c.most_common(10)
     return top if top and top[0][1] > 1 else []
+
+
+DEPLOY_FILES = {"fly.toml", "vercel.json", "netlify.toml", "render.yaml", "Procfile", "app.yaml", "railway.json",
+                "railway.toml", "wrangler.toml", "serverless.yml", "serverless.yaml", "Capfile", "skaffold.yaml",
+                "docker-compose.prod.yml", "docker-compose.production.yml"}
+DEPLOY_DIRS = re.compile(r"^(?:k8s|kubernetes|helm|charts|deploy|deployment|infra|terraform)/.+\.(?:ya?ml|tf)$")
+DEPLOY_STEP = re.compile(r"\b(?:flyctl|vercel|netlify|kubectl|helm|terraform apply|docker push|npm publish|"
+                         r"twine upload|cargo publish|gh release|aws s3 sync|gcloud (?:app|run) deploy)\b")
+MIGRATION = re.compile(r"(?:^|/)(?:migrations|db/migrate|alembic/versions|prisma/migrations/[^/]+)/"
+                       r"(?!__init__)[^/]+\.(?:py|sql|rb|php|js|ts)$")
+RELEASE_TAG = re.compile(r"^v?\d+\.\d+")
+
+
+def stage(root, files, code_files, test_files, has_ci):
+    """Guess how far along the project is. The guess decides nothing by itself: it is evidence to confirm."""
+    def git(*args):
+        p = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, errors="replace")
+        return p.stdout.strip() if p.returncode == 0 else ""
+
+    signals = sorted(f for f in files if f.count("/") <= 1 and os.path.basename(f) in DEPLOY_FILES)
+    signals += sorted({f.split("/")[0] + "/" for f in files if DEPLOY_DIRS.match(f)})
+    for f in files:
+        if re.match(r"\.github/workflows/[^/]+\.ya?ml$|\.gitlab-ci\.yml$", f):
+            name = os.path.basename(f).lower()
+            if re.search(r"deploy|release|publish", name) or DEPLOY_STEP.search(read(os.path.join(root, f))):
+                signals.append(f"{f} (deploys or publishes)")
+    tags = [t for t in git("tag", "--list").splitlines() if RELEASE_TAG.match(t)]
+    if tags:
+        signals.append(f"{len(tags)} release tag{'s' if len(tags) != 1 else ''}")
+    commits = git("rev-list", "--count", "HEAD")
+    first = min(git("log", "--max-parents=0", "--format=%as").split() or [""])
+    migrations = sum(1 for f in files if MIGRATION.search(f))
+    if not code_files:
+        guess, why = "design", "no source code yet"
+    elif signals:
+        guess, why = "released or deployed", ", ".join(signals[:5])
+    else:
+        guess, why = "in development", "source code, but no deploy config, publish step or release tag found"
+    facts = []
+    if commits:
+        facts.append(f"{commits} commit{'s' if commits != '1' else ''}" + (f" since {first[:7]}" if first else ""))
+    facts.append(f"{migrations} migration file{'s' if migrations != 1 else ''}")
+    facts.append(f"{test_files} test file{'s' if test_files != 1 else ''}")
+    facts.append("CI" if has_ci else "no CI")
+    return {"guess": guess, "why": why, "signals": signals, "commits": int(commits or 0),
+            "first_commit": first, "release_tags": len(tags), "migrations": migrations, "facts": facts}
 
 
 def readme_checks(root, files, scripts, targets, recipes):
@@ -327,6 +374,7 @@ def main():
         except OSError:
             pass
     R["largest_files"] = [(f, s) for s, f in sorted(sizes, reverse=True)[:5]]
+    R["stage"] = stage(root, files, sum(langs.values()), R["tests"]["files"], bool(R["ci"]))
 
     if a.json:
         print(json.dumps(R, indent=2, default=list))
@@ -344,6 +392,9 @@ def main():
         out("Python tool config: " + ", ".join(R["python_tools"]))
     if R.get("workspaces"):
         out(f"Workspaces: {R['workspaces']}")
+    st = R["stage"]
+    out(f"\n## Stage (a guess from the files; confirm it when a decision depends on it)\n  {st['guess']}: {st['why']}")
+    out("  " + ", ".join(st["facts"]))
     out("\n## Declared commands")
     for src, name, body in commands or [("", "(none found)", "")]:
         out(f"  {name:<28} {body[:110]}" + (f"   [{src}]" if src else ""))

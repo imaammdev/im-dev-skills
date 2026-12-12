@@ -8,6 +8,7 @@ Each test feeds a script a small input with a known problem and checks that the 
 Standard library only. The browser test is skipped when Playwright or Chromium is missing.
 """
 import glob
+import importlib.util
 import json
 import os
 import subprocess
@@ -75,6 +76,17 @@ class EveryScript(unittest.TestCase):
         p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_skills.py"), "--quiet"],
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_validator_rejects_a_claude_code_command_name(self):
+        spec = importlib.util.spec_from_file_location("check_skills", os.path.join(ROOT, "tools", "check_skills.py"))
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, clashes in (("simplify", True), ("review", True), ("diff-review", False)):
+                write(tmp, name + "/SKILL.md", "---\nname: %s\ndescription: Use when testing.\n---\n" % name)
+                problems = checker.check_skill(os.path.join(tmp, name), "", "")[3]
+                found = any("Claude Code's /" + name in line for line in problems)
+                self.assertEqual(found, clashes, (name, problems))
 
 
 class CommentHygiene(Base):
@@ -243,7 +255,7 @@ class DbMigrations(Base):
         self.assertIn("15 more", out)
 
 
-class CodeReview(Base):
+class DiffReview(Base):
     PATCH = ("diff --git a/app/payments/charge.py b/app/payments/charge.py\n"
              "--- a/app/payments/charge.py\n+++ b/app/payments/charge.py\n@@ -1,3 +1,4 @@\n"
              " def charge(user, amount):\n-    check_permission(user)\n+    print('debug', amount)\n"
@@ -253,7 +265,7 @@ class CodeReview(Base):
 
     def test_ranks_money_code_above_docs(self):
         path = write(self.dir, "c.diff", self.PATCH)
-        rc, out = run("code-review", "diff_risk.py", "--patch", path, "--json")
+        rc, out = run("diff-review", "diff_risk.py", "--patch", path, "--json")
         files = json.loads(out)["files"]
         self.assertEqual(files[0]["path"], "app/payments/charge.py")
         reasons = " ".join(files[0]["reasons"])
@@ -263,7 +275,7 @@ class CodeReview(Base):
 
     def test_notes_untested_source(self):
         path = write(self.dir, "c.diff", self.PATCH)
-        rc, out = run("code-review", "diff_risk.py", "--patch", path)
+        rc, out = run("diff-review", "diff_risk.py", "--patch", path)
         self.assertIn("no test file changed", out)
 
 
@@ -383,6 +395,40 @@ class CodebaseOnboarding(Base):
         self.assertEqual(rc, 0, out)
         for expected in ("vitest run", "lint", "npm test", "reset_db.sh"):
             self.assertIn(expected, out)
+
+    def stage_of(self):
+        rc, out = run("codebase-onboarding", "map_repo.py", self.dir, "--json")
+        self.assertEqual(rc, 0, out)
+        return json.loads(out)["stage"]
+
+    def test_stage_is_design_when_there_is_no_source_code(self):
+        write(self.dir, "README.md", "# Toko\n")
+        write(self.dir, "docs/SPEC.md", "Goal: sell kopi online.\n")
+        self.assertEqual(self.stage_of()["guess"], "design")
+
+    def test_stage_is_in_development_without_deploy_or_release_signals(self):
+        write(self.dir, "app/main.py", "print('halo')\n")
+        write(self.dir, "Dockerfile", "FROM python:3.13\n")
+        write(self.dir, "app/migrations/0001_initial.py", "operations = []\n")
+        stage = self.stage_of()
+        self.assertEqual(stage["guess"], "in development")
+        self.assertEqual(stage["migrations"], 1)
+
+    def test_stage_is_released_when_a_workflow_deploys_or_a_version_is_tagged(self):
+        write(self.dir, "app/main.py", "print('halo')\n")
+        write(self.dir, ".github/workflows/ci.yml", "jobs:\n  t:\n    steps:\n      - run: pytest\n")
+        self.assertEqual(self.stage_of()["guess"], "in development")
+        write(self.dir, ".github/workflows/ship.yml", "jobs:\n  d:\n    steps:\n      - run: flyctl deploy\n")
+        stage = self.stage_of()
+        self.assertEqual(stage["guess"], "released or deployed")
+        self.assertIn("ship.yml", stage["why"])
+        os.remove(os.path.join(self.dir, ".github/workflows/ship.yml"))
+        git(self.dir, "init", "-q")
+        git(self.dir, "add", "-A")
+        git(self.dir, "commit", "-qm", "First version")
+        git(self.dir, "tag", "v1.0.0")
+        stage = self.stage_of()
+        self.assertEqual((stage["guess"], stage["release_tags"], stage["commits"]), ("released or deployed", 1, 1))
 
 
 class DependencyUpgrade(Base):

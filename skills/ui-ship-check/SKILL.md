@@ -9,6 +9,8 @@ AI-built UI tends to look finished and fail on contact. A button has no handler,
 
 It does not decide the look. Follow the user's design, the project's existing styles, or a design file if there is one. If there is none, pick a restrained, consistent direction yourself, say in one line what you chose, and keep going; do not stop to ask about taste.
 
+**Size it to what is being built.** With no page yet (a spec, a flow described in text) there is nothing to run, and this skill starts when there is HTML. A throwaway mockup made to choose a direction gets the contrast and 320px checks, with unbuilt controls marked as such, and the handover says that states, keyboard use and the click-through were skipped. A page users will reach gets everything below.
+
 ## While building
 
 **Controls do something real.** Every button, link, tab, toggle and form either works or is visibly marked as not built yet (disabled, with a "Coming soon" label or `[TODO]`). Links go to pages that exist or to anchors with a matching `id`. No `href="#"`, no `onClick={() => {}}`.
@@ -44,7 +46,7 @@ gradient text and purple-blue gradients by default; sparkle or rocket icons stan
 
 ## Before handing over: run it
 
-A page that was never opened is not finished. Start the app (dev server, or open the built HTML), then run the checker:
+A page that was never opened is not finished. Start the app (dev server, or open the built HTML), then run the checker. In Claude Code, the built-in `/run` and `/verify` start the project's app and confirm a change works in it; use them to get the page up when the dev command is not obvious. The checks below still apply once it is running.
 
 ```bash
 python3 <this skill's folder>/scripts/check_page.py http://localhost:3000/ --click --no-js --look --shots .ui-check

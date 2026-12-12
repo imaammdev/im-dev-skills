@@ -1,6 +1,6 @@
 ---
 name: db-migrations
-description: Change a production database schema or its data without downtime, lost data or a deploy you cannot roll back. Use whenever you write or review a migration (SQL, Django, Rails, Alembic, Prisma, Laravel, Knex, TypeORM, Flyway), add, rename or drop a column, table, index or constraint, backfill or fix data in bulk, or the user says "migrate", "alter table", "ubah skema". Covers expand and contract, PostgreSQL and MySQL locks and their safe versions, timeouts, batched backfills and rollbacks.
+description: Change a production database schema or its data without downtime, lost data or a deploy you cannot roll back. Use whenever you write or review a migration (SQL, Django, Rails, Alembic, Prisma, Laravel, Knex, TypeORM, Flyway), add, rename or drop a column, table, index or constraint, backfill or fix data in bulk, or the user says "migrate", "alter table", "ubah skema". Skip it while nothing is deployed and no real data exists. Covers expand and contract, PostgreSQL and MySQL locks and their safe versions, timeouts, batched backfills and rollbacks.
 ---
 
 # db-migrations
@@ -11,6 +11,12 @@ A migration runs against live data while the old version of the app is still ser
 - **Incompatibility.** During a deploy, old code and new code run at the same time against one schema, and a rollback brings old code back to the new schema. A migration that only fits the new code breaks one of them.
 
 The rule that prevents both: **every migration must be safe for the code before it and the code after it, and must not hold a heavy lock for longer than a moment.**
+
+**Size it to the stage.** All of this protects a deployed database and the code running against it. Find out whether one exists before applying any of it (deploy config, the README, or one question to the user):
+
+- **Nothing deployed yet** (design, prototype, pre-launch, only developers' databases): there is no lock to hold and no old code to break. Write the plain one-step migration, or change the schema and rebuild local databases if nobody else has applied it. Skip sections 2 to 6, and say that you did and why.
+- **Deployed, small tables**: old and new code still overlap during a deploy, so section 2 applies. The locks in section 3 rarely matter below a few hundred thousand rows; say the size you assumed.
+- **Deployed, big or busy tables**: everything.
 
 ## 1. Read the setup first
 

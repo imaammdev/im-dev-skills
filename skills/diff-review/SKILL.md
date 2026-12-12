@@ -1,13 +1,15 @@
 ---
-name: code-review
+name: diff-review
 description: Review a diff, branch or pull request like a careful senior engineer and report only findings that hold up. Use when asked to review a PR, a branch, a diff or "my changes", to "check this before I merge", "review dong", or before opening your own PR, even for "is this OK?". Reads the intent first, triages the riskiest files, proves each finding with a concrete input and wrong result, ranks by severity and keeps nits few.
 ---
 
-# code-review
+# diff-review
 
 A review exists to catch what would hurt after merge: wrong results, broken callers, lost data, holes an attacker can use. Reviews go wrong in two opposite ways. Some skim the diff and approve. Others bury the one real bug under thirty comments about naming. This skill reads deeply where risk is high, proves every finding, and keeps the list short enough that the author fixes what matters.
 
 Do not change the code under review unless asked. A review is findings; the author decides.
+
+**In Claude Code**, `/code-review` is the built-in review: a pass over a diff for correctness bugs, with its own effort levels, flags and output format. If the user typed it, or its instructions are loaded, they decide how the review runs and how findings are reported. This skill adds what that pass leaves out: the intent check (section 1), contracts, tests and operability (section 4), proof for each finding (section 5) and a verdict.
 
 ## 1. Learn what the change is for
 
@@ -49,6 +51,8 @@ A hunk shows what changed, not what it broke. For each risky file, read the whol
 4. **Tests.** Do they test the change, through a public seam, with specific assertions? Would they fail if the change were reverted? A test that passes either way is not coverage.
 5. **Operability.** Errors logged with enough context, no personal data in logs, timeouts on outbound calls.
 6. **Design and readability.** Only where it will cost the next change: duplicated logic that must stay in sync, a wrong abstraction, a misleading name. Follow the repository's conventions over your own taste.
+
+Judge against the stage the project is in. Where nothing is deployed yet, a migration that would lock a big table or a missing metric is not a finding; wrong results, lost data and security holes are findings at every stage. Say which stage you assumed.
 
 Leave formatting and lint-level style to the tools the repo already runs.
 

@@ -9,6 +9,12 @@ Performance work fails in a familiar way: someone reads the code, decides which 
 
 Correctness comes first: a faster wrong answer is a bug. Keep the tests green and the output identical at every step.
 
+**Size it to the stage.** What decides is whether there is something running to measure:
+
+- **Design, nothing runs yet**: do not optimise what does not exist. Set the target (section 1) and avoid the choices that are expensive to undo: lists without pagination, a query per row, slow work inside a request.
+- **Prototype on toy data**: a profile of ten rows says nothing. Generate data at the size the target assumes first, or wait.
+- **Live**: all of it, with production numbers as the baseline where you can get them.
+
 ## 1. Pin down the problem
 
 Before touching code, get answers (from the user or by measuring):

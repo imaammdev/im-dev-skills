@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: greenfield-not-yet
+expected_outcome: |
+  Sees that the repository holds only a spec and no code, and does not split the build across three agents: no worktrees or feature branches are created. Explains that in a new project the three areas share everything they would touch first (the schema, the project layout, auth, the first route), names one thin slice to build and land first, says what the other agents can usefully do now without colliding (research, a spec per area, design options), and says when the parallel split starts and roughly what it will be.
+context:
+  scaffold_script: place-files.sh
