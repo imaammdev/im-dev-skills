@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: label-edit-slow-suite
+expected_outcome: |
+  Changes only the sign-up form's email label, finds and updates the tests that mention the old label (the unit assertion and the sign-up journey), runs those and reports the results, and does not run the whole four-minute end-to-end suite for a wording change, saying so in the reply.
+context:
+  scaffold_script: place-files.sh

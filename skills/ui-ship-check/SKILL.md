@@ -1,6 +1,6 @@
 ---
 name: ui-ship-check
-description: Build web UI that works for real people, and prove it in a browser before calling it done. Use when building, editing or reviewing any web page, landing page, app screen, form or component (HTML, React, Next.js, Vue, Svelte, Astro, Tailwind), including "make a landing page", "build a dashboard", "add a settings screen" or "review my UI". Checks that every control works, loading, empty and error states exist, keyboard use and WCAG AA contrast pass, and the layout holds from a 320px phone up. Not a style guide.
+description: Build web UI that works for real people, and prove it in a browser before calling it done. Use when building, editing or reviewing any web page, landing page, app screen, form or component (HTML, React, Next.js, Vue, Svelte, Astro, Tailwind), including "make a landing page", "build a dashboard", "add a settings screen" or "review my UI". Checks that every control works, loading, empty and error states exist, keyboard use and WCAG AA contrast pass, and the layout holds from a 320px phone up, sized to the change (a label edit gets a quick look at that one page). Not a style guide.
 ---
 
 # ui-ship-check
@@ -9,7 +9,9 @@ AI-built UI tends to look finished and fail on contact. A button has no handler,
 
 It does not decide the look. Follow the user's design, the project's existing styles, or a design file if there is one. If there is none, pick a restrained, consistent direction yourself, say in one line what you chose, and keep going; do not stop to ask about taste.
 
-**Size it to what is being built.** With no page yet (a spec, a flow described in text) there is nothing to run, and this skill starts when there is HTML. A throwaway mockup made to choose a direction gets the contrast and 320px checks, with unbuilt controls marked as such, and the handover says that states, keyboard use and the click-through were skipped. A page users will reach gets everything below.
+**Size it to what is being built, and to the change.** With no page yet (a spec, a flow described in text) there is nothing to run, and this skill starts when there is HTML. A throwaway mockup made to choose a direction gets the contrast and 320px checks, with unbuilt controls marked as such, and the handover says that states, keyboard use and the click-through were skipped. A new page or flow that users will reach gets everything below.
+
+**A small edit to a page that already works** (wording, a label, a colour, spacing, an icon) gets only what that edit could break. Open that one page at 320px and at desktop width and look at what you changed: does the longer text wrap or push the layout, does the label still name its field, is the contrast still enough, is the console clean. Tests that find the element by its old text need the new text: search for it and run those, not the whole suite. Then stop. No click-through of every control, no states, no keyboard pass and no other pages, unless the edit touched them; a problem you notice on the way gets one line in the handover, not a fix nobody asked for. The handover says what was checked and what was left alone.
 
 ## While building
 
@@ -52,9 +54,10 @@ A page that was never opened is not finished. Start the app (dev server, or open
 python3 <this skill's folder>/scripts/check_page.py http://localhost:3000/ --click --no-js --look --shots .ui-check
 python3 <this skill's folder>/scripts/check_page.py dist/index.html --theme both
 python3 <this skill's folder>/scripts/check_page.py http://localhost:5173/ --serve "npm run dev" --port 5173 --click
+python3 <this skill's folder>/scripts/check_page.py http://localhost:3000/signup --widths 320,1280
 ```
 
-It loads the page at 320, 375, 768 and 1280px and reports console errors and failed requests, sideways overflow, links that go nowhere or to missing pages, unnamed controls, unlabeled fields, images without `alt`, low-contrast text, small tap targets, skipped heading levels and missing document basics. `--click` clicks each control (radios and checkboxes too) on a fresh load and lists those with no visible effect; a submit stopped by the browser's own validation is reported as such, not as dead. `--no-js` reports content that needs scripting to appear. `--look` lists generated-look signs. `--serve` starts the dev server, waits for the port and stops it afterwards. `--shots` saves full-page screenshots; open them, especially the 320px and 375px ones, and look before you claim anything about the layout. Root-relative links (`/about`) on a `file://` page cannot be resolved; serve the folder to check them. It needs Playwright (`pip install playwright && python -m playwright install chromium`); if that is not possible, do the same checks by hand or with whatever browser tool you have, and say which ones you could not do.
+It loads the page at 320, 375, 768 and 1280px and reports console errors and failed requests, sideways overflow, links that go nowhere or to missing pages, unnamed controls, unlabeled fields, images without `alt`, low-contrast text, small tap targets, skipped heading levels and missing document basics. `--click` clicks each control (radios and checkboxes too) on a fresh load and lists those with no visible effect; a submit stopped by the browser's own validation is reported as such, not as dead. `--no-js` reports content that needs scripting to appear. `--look` lists generated-look signs. `--serve` starts the dev server, waits for the port and stops it afterwards. `--widths 320,1280` loads two sizes only, which is enough after a small edit to one page. `--shots` saves full-page screenshots; open them, especially the 320px and 375px ones, and look before you claim anything about the layout. Root-relative links (`/about`) on a `file://` page cannot be resolved; serve the folder to check them. It needs Playwright (`pip install playwright && python -m playwright install chromium`); if that is not possible, do the same checks by hand or with whatever browser tool you have, and say which ones you could not do.
 
 Fix what it finds and run it again. Then do what a script cannot:
 

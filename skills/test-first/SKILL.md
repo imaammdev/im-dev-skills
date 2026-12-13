@@ -1,13 +1,13 @@
 ---
 name: test-first
-description: Build and fix code test-first, and never claim "done", "fixed" or "passing" without fresh evidence. Use when implementing a feature or bug fix, adding tests, asked for TDD or "red-green", when tests should exist and do not, and before saying work is complete, committing or opening a PR, even if the user did not mention tests. Covers the red-green-refactor loop, tests at public seams, tests worth keeping, and proving a regression test fails without the fix.
+description: Build and fix code test-first, and never claim "done", "fixed" or "passing" without fresh evidence. Use when implementing a feature or bug fix, adding tests, asked for TDD or "red-green", when tests should exist and do not, and before saying work is complete, committing or opening a PR, even if the user did not mention tests. Covers the red-green-refactor loop, tests at public seams, tests worth keeping, proving a regression test fails without the fix, and how much to run for the size of the change (a label edit does not need the whole suite).
 ---
 
 # test-first
 
 Two habits cause most "it's done" that is not done: tests written after the code (so they check what the code does, not what it should do) and success claimed from memory ("that should pass now"). This skill replaces both: the test comes first and is seen to fail, and every claim about the state of the work comes with the command that proves it.
 
-Use judgment on scale. A one-line config change or a throwaway prototype does not need the loop; say so and skip it. Anything with logic, a bug fix, or behaviour someone depends on does. Design-stage work (a spec, a mockup, copy, a schema nothing runs yet) has no behaviour to test: skip sections 1 to 4, and section 5 still covers whatever you claim about it.
+Use judgment on scale. A change with no logic in it (wording, a label, a colour, spacing, a one-line config value) or a throwaway prototype does not need the loop: say so, skip sections 1 to 4 and go to section 5. Anything with logic, a bug fix, or behaviour someone depends on does. Design-stage work (a spec, a mockup, copy, a schema nothing runs yet) has no behaviour to test: skip sections 1 to 4, and section 5 still covers whatever you claim about it. Section 5 applies to every change and scales with it: how much you run depends on what the change could break.
 
 ## 1. Decide what to test, and where
 
@@ -15,14 +15,14 @@ Tests check behaviour through a **public seam**: the interface a caller uses (a 
 
 Before writing tests for something non-trivial, list the seams you will test and what each catches and misses, in one line each. If the user is around and the choice matters, confirm it; otherwise state it and go. Put the effort on the critical paths and the tricky logic, not on every getter.
 
-Match the project: its test framework, file locations, naming and fixtures. Find how tests run (`package.json` scripts, `pytest.ini`, `Makefile`, CI config) and run the existing suite once before changing anything, so you know what was already failing.
+Match the project: its test framework, file locations, naming and fixtures. Find how tests run (`package.json` scripts, `pytest.ini`, `Makefile`, CI config) and learn what was already failing before you change anything. If the suite is quick (a minute or two), run it once. If it is slow (browser or end-to-end tests, a database, many minutes), run the tests for the area you will touch and read the rest off the latest CI run on the default branch.
 
 ## 2. The loop: one behaviour at a time
 
 1. **Red.** Write one small test for the next behaviour, named as a fact ("rejects an expired voucher", "rounds Rupiah totals to whole numbers").
 2. **Watch it fail.** Run it. It must fail, and fail for the right reason: the assertion about the missing behaviour, not a typo, an import error or a wrong fixture. A test that passes before the code exists is testing something else; fix the test.
 3. **Green.** Write the least code that makes it pass. No options, flags or cases no test asks for yet.
-4. **Watch it pass**, along with the tests that passed before.
+4. **Watch it pass**, along with the tests around it: the same file or module, or the whole suite when that is quick.
 5. **Refactor** while green, if the code needs it, running the tests after each step.
 6. Next behaviour. Work in thin vertical slices (one test, one implementation), not all the tests first and all the code after: a batch of tests written up front tests an imagined design.
 
@@ -55,14 +55,24 @@ It swaps the listed fix files back to their committed version (or `--rev`), runs
 
 Before writing "done", "fixed", "all tests pass", "works", or committing or opening a PR:
 
-1. **Which command proves the claim?** The full test suite, the build, the type check, the linter, the specific repro.
+1. **Which command proves the claim?** The specific repro, the tests that cover what you changed, the type check, the linter, the build, the whole suite. The rule below says how far to go.
 2. **Run it now**, after your last edit. A run from before the last change does not count.
 3. **Read the output**: exit code, number of failures and skips, warnings that matter.
 4. **Claim only what the output shows**, and show it: "`npm test`: 142 passed, 0 failed; `npm run build`: exit 0".
 
+**Run what the change could break, and no more.** A check is worth its minutes only if this change could make it fail. Running everything after every small edit keeps the user waiting each time and finds nothing the narrow run would not.
+
+- **No logic changed** (wording, a label, a colour, spacing, docs): search the tests for what you changed (the old text, the selector, the key). Update and run the ones that mention it, plus the type check and linter if the project has them. If no test mentions it and nothing compiles it, there is nothing to run: say so.
+- **Logic inside one module or screen**: its own tests and the tests of what calls it directly, plus the type check and linter.
+- **Something shared or costly to get wrong** (sign-in, money, permissions, the data model, a migration, a shared component or helper, config, dependencies): the whole suite.
+- **Before a merge, a release or a deploy**: the whole suite once, where the project already runs it (often CI on the pull request). When it takes minutes, run it once for a batch of changes, in the background, not after each edit.
+
+A narrow run reported as narrow is honest: "`signup.spec.ts`: 6 passed; `tsc`: clean; the full end-to-end suite was not run, CI runs it on the PR". It cannot support "all tests pass": that needs the whole suite.
+
 | Claim | Needs | Not enough |
 |---|---|---|
 | Tests pass | the test command's output with 0 failures, now | an earlier run, "should pass" |
+| All tests pass | the whole suite's output, now | the tests for the area you changed |
 | Bug fixed | the original repro now passes | the code changed |
 | Builds | the build command exits 0 | the linter passed |
 | Regression test works | seen failing without the fix | seen passing once |
@@ -73,4 +83,4 @@ Words like "should", "probably", "seems to" in a status report mean a check has 
 
 ## 6. Hand over
 
-Say what you tested and at which seams, the red-green evidence for new behaviour and fixes (the failing run and the passing run), the final suite and build results, and anything not tested and why.
+Say what you tested and at which seams, the red-green evidence for new behaviour and fixes (the failing run and the passing run), the final test and build results, and anything not tested or not run (the wider suite left to CI, for instance) and why.
