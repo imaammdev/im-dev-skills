@@ -63,6 +63,6 @@ Keep the main branch deployable at every step. A rewrite that lives on a branch 
 
 ## 6. Verify and report
 
-- Full test suite, `golden.py check`, the type checker and linter the repo uses: all as clean as before (not cleaner by accident: a test that newly passes means behaviour changed).
+- The tests that cover the code you moved and its callers, `golden.py check`, the type checker and linter the repo uses: all as clean as before (not cleaner by accident: a test that newly passes means behaviour changed).
 - Read your own diff: it should read as moves and renames. Any line that changes a value, condition or order needs a reason.
 - Report: what was restructured and why, how behaviour was pinned (which tests, how many golden cases), the commands run with results, external names deliberately left unchanged, and the bugs found but not fixed.

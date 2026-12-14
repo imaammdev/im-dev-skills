@@ -46,7 +46,7 @@ git worktree list
 - Put worktrees beside the repo, or inside it in a folder that is gitignored (`.worktrees/`, or `.claude/worktrees/` for Claude Code). Otherwise test runners, linters and file watchers in the main folder pick up the copies.
 - **Untracked files are not there.** `.env`, `node_modules`, virtualenvs, build caches and local databases stay behind. `worktrees.py new` copies what `.worktreeinclude` lists (gitignore-style lines, `.env*` by default). Install dependencies fresh from the lockfile in each worktree, because branches may have different lockfiles. Do not symlink `node_modules` between worktrees.
 - **Isolate what runs.** Give each worktree its own port, its own database or schema, its own `COMPOSE_PROJECT_NAME` (or `docker compose -p`), Redis key prefix and temp folders. A copied `.env` that points at an absolute path or a shared dev database makes all the worktrees write to the same data, so check it and change it. Note anything that cannot be split (one webhook URL, one sandbox account) in the plan.
-- Run the tests once in the new worktree before changing anything, so a later failure is known to be new.
+- Run the tests once in the new worktree before changing anything, so a later failure is known to be new. Run the tests for the task's area, not the whole suite.
 
 ## 3. Agents in worktrees
 
@@ -63,7 +63,7 @@ The coordinating session does not edit inside a worktree while its agent is stil
 
 ## 4. Stay close to main
 
-- `git fetch` and bring main into each branch at least daily and before any PR: `git rebase origin/main` for a branch only you use (then `git push --force-with-lease` on that branch only), or `git merge origin/main` if others share it. Rerun the tests after every update.
+- `git fetch` and bring main into each branch at least daily and before any PR: `git rebase origin/main` for a branch only you use (then `git push --force-with-lease` on that branch only), or `git merge origin/main` if others share it. Rerun the branch's own tests after every update; the combined run is in section 5.
 - `git config rerere.enabled true` records how you resolved a conflict and reapplies it on the next rebase.
 - `worktrees.py` (or `git merge-tree --write-tree --name-only A B`) tests a merge without touching any folder.
 - **Git only sees conflicts in text.** The ones that break production are semantic: two migrations with the same number (the runner skips or rejects one), two features registering the same route, enum value, event name or config key, a function renamed on one branch and newly called on another, and a lockfile that merges cleanly but is inconsistent. `worktrees.py` flags same-numbered new files and shared lockfiles. Only running the tests on the combined branches proves the rest.
@@ -71,8 +71,8 @@ The coordinating session does not edit inside a worktree while its agent is stil
 ## 5. Land in order
 
 1. Shared foundations first, then a stack's base before the branches on top of it, then the smallest and least risky. `worktrees.py` prints a suggested order.
-2. Before merging several branches, test them together in a throwaway worktree: `git worktree add ../wt-integration -b tmp/integration origin/main`, merge each branch in order, run the full test suite, then remove it. Never push that branch.
-3. After each merge, update every remaining branch from main and rerun its tests. Then fix what landing changed: renumber the later branch's migration (never one that has already been applied anywhere), regenerate a lockfile with the package manager instead of hand-merging it, and rename a clashing route or key.
+2. Before merging several branches, test them together in a throwaway worktree: `git worktree add ../wt-integration -b tmp/integration origin/main`, merge each branch in order, run the tests that cover what the branches changed, then remove it. Never push that branch.
+3. After each merge, update every remaining branch from main and rerun the tests for what that branch changed. Then fix what landing changed: renumber the later branch's migration (never one that has already been applied anywhere), regenerate a lockfile with the package manager instead of hand-merging it, and rename a clashing route or key.
 4. One PR per branch, opened as a draft early so others see what is coming.
 5. **Stacked PRs:** open B with `gh pr create --base feat/a`. After A is squash-merged, B still carries A's original commits. Run `git rebase --onto origin/main <old tip of feat/a> feat/b`, then retarget with `gh pr edit <B> --base main`. The details are in `references/agents.md`.
 6. The user decides when anything merges into main, and how. Get the branches ready, show the order and the evidence, and ask before merging or pushing to shared branches. `git-workflow` covers commits and PRs themselves.

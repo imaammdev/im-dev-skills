@@ -141,7 +141,7 @@ A smaller model reads a diff well and judges it less well, so expect it to miss 
 - **Small on purpose.** Each SKILL.md is under 150 lines; detail lives in `references/` and is read only when needed. Descriptions, which an agent loads in every session, are under 600 characters and say when to use the skill in the first two sentences.
 - **Scripts are written for an agent to read.** Totals come first, output is capped with a note on what was left out, and a repeated finding is explained once, so a scan of a large repository does not flood the context.
 - **Sized to the stage.** A skill asks the one question that decides how much of it applies (is anything deployed, who calls this API, is anyone on call) and skips the rest, saying so.
-- **Sized to the change.** A check runs when the change could make it fail. In `test-first` and `ui-ship-check` a label edit gets the tests that mention that label and a look at that one page; the whole suite runs for shared or risky code and before a merge or deploy.
+- **Sized to the change.** A check runs when the change could make it fail. In `test-first` and `ui-ship-check` a label edit gets the tests that mention that label and a look at that one page; the agent always runs the tests that cover the change and never the whole suite, and never adds or triggers a CI workflow to do it.
 - **No ceremony.** No mode questions, no mandatory report templates, no instructions to override other skills or the user.
 - **Explain, don't shout.** Each rule says why it exists, so the agent can apply it to cases the rule did not foresee.
 - **Evidence over claims.** Every skill ends with what was actually run or checked, and says what was not.

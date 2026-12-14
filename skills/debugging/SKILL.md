@@ -70,7 +70,7 @@ If a test disproves the hypothesis, undo the probe and take the next one. Do not
 1. Turn the minimal repro into a test at a seam that exercises the real bug. If no seam can reproduce it (the bug needs the whole chain), say so: that is a design finding worth reporting.
 2. Run the test and watch it fail for the expected reason.
 3. Make one fix at the source of the bad value or state. No bundled refactors.
-4. Run the test: it passes. Run the original loop from step 2 on the original scenario: it passes. Run the wider test suite and the build: nothing else broke.
+4. Run the test: it passes. Run the original loop from step 2 on the original scenario: it passes. Then run the tests that cover the fix (the module and what calls it) and the build, not the whole suite. Say what was not run.
 5. If you can, prove the test guards the fix: revert only the fix, see the test fail, restore it (the `test-first` skill has a script for this).
 
 **Three failed fixes means stop.** If each fix uncovers a new problem somewhere else, the design is probably wrong (shared state, a wrong assumption about ownership or timing). Explain what you learned and discuss the approach with the user before a fourth attempt.

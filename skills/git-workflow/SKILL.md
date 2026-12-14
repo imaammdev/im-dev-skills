@@ -47,7 +47,7 @@ git status --short
 git diff --staged --stat && git diff --staged
 ```
 
-Leave out secrets (`.env`, keys, tokens), build output (`dist/`, `.next/`, `__pycache__/`), local editor and OS files, large binaries, and unrelated edits. If something like that is already tracked, tell the user rather than silently untracking it. Run the project's quick checks (tests, lint, type check) before committing, the way the project runs them.
+Leave out secrets (`.env`, keys, tokens), build output (`dist/`, `.next/`, `__pycache__/`), local editor and OS files, large binaries, and unrelated edits. If something like that is already tracked, tell the user rather than silently untracking it. Run the project's quick checks (lint, type check, the tests that cover the change) before committing, the way the project runs them; a commit is not a reason to run the whole suite.
 
 **The message:**
 
