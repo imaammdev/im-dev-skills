@@ -96,7 +96,7 @@ Line comments go through `gh api repos/{owner}/{repo}/pulls/123/comments` (see t
 
 ## Reviewing your own change before a PR
 
-Same process, plus the leftovers that slip into one's own diffs: debug prints and logs, commented-out code, `TODO` without an owner, secrets or `.env` values, unrelated formatting or refactors mixed in, lockfile changes nobody intended, and generated files. Run the tests yourself rather than assuming.
+Same process, plus the leftovers that slip into one's own diffs: debug prints and logs, commented-out code, `TODO` without an owner, secrets or `.env` values, unrelated formatting or refactors mixed in, lockfile changes nobody intended, and generated files. Run the tests that cover the diff yourself rather than assuming, not the whole suite.
 
 ## Signs the review is not done
 

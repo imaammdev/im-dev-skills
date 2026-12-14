@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar | Toko Sari</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><nav aria-label="Utama"><a href="index.html">Toko Sari</a> <a href="pricing.html">Harga</a> <a href="signup.html" aria-current="page">Daftar</a></nav></header>
+<main>
+<h1>Buat akun toko</h1>
+<form id="signup" novalidate>
+  <div class="field">
+    <label for="name">Nama lengkap</label>
+    <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+    <p class="error" id="name-error" hidden>Nama lengkap wajib diisi.</p>
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+    <p class="error" id="email-error" hidden>Tulis alamat email yang benar.</p>
+  </div>
+  <div class="field">
+    <label for="password">Kata sandi</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-error">
+    <p class="error" id="password-error" hidden>Kata sandi minimal 8 karakter.</p>
+  </div>
+  <button type="submit">Buat akun</button>
+  <p id="done" role="status" hidden>Akun dibuat.</p>
+</form>
+</main>
+<footer><p>Toko Sari, Bandung</p></footer>
+<script>
+const form = document.getElementById("signup");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  let ok = true;
+  for (const input of form.querySelectorAll("input")) {
+    const bad = !input.checkValidity();
+    document.getElementById(input.id + "-error").hidden = !bad;
+    input.setAttribute("aria-invalid", bad ? "true" : "false");
+    if (bad) ok = false;
+  }
+  document.getElementById("done").hidden = !ok;
+});
+</script>
+</body>
+</html>
